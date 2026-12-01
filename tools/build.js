@@ -72,7 +72,7 @@ function layout({ rel, path: p, title, desc, body, ld }) {
 </head><body><div class="wrap">
 <div class="top"><a href="${rel}index.html">🎒 아이랑 <span>어디가지?</span></a></div>
 ${body}
-<footer><a href="${rel}index.html">처음으로</a><a href="${rel}list.html">전체 장소</a><a href="${rel}about.html">소개</a><a href="${rel}privacy.html">개인정보처리방침</a><a href="${rel}contact.html">문의·정정 요청</a>
+<footer><a href="${rel}index.html">처음으로</a><a href="${rel}list.html">전체 장소</a><a href="${rel}guide/index.html">추천 가이드</a><a href="${rel}about.html">소개</a><a href="${rel}privacy.html">개인정보처리방침</a><a href="${rel}contact.html">문의·정정 요청</a>
 <p style="margin-top:12px">운영시간, 요금, 휴관일, 예약 여부는 자주 바뀌어요. 가기 전에 지도 앱이나 공식 누리집에서 꼭 확인하세요.</p></footer>
 </div></body></html>`;
 }
@@ -142,6 +142,80 @@ write('list.html', layout({ rel: '', path: 'list.html',
   body: `<h1>부산 아이랑 갈만한 곳 전체 ${PLACES.length}곳</h1><p>구·군별로 보기: ${guLinks}</p>
 ${catOrder.map(cat => { const a = PLACES.filter(x => x.cat === cat); return a.length ? `<h2>${CATS[cat].label} (${a.length})</h2>${listItems(a).replace(/@R@/g, '')}` : ''; }).join('')}` }));
 urls.push({ loc: 'list.html', pri: '0.9' });
+
+
+// ── 추천 가이드 (상황별 모음 글) ──
+const isIn = p => p.env === 'in' || p.env === 'both';
+const sortG = a => a.slice().sort((x, y) => (x.cost === 0 ? 0 : 1) - (y.cost === 0 ? 0 : 1) || CATS[x.cat].order - CATS[y.cat].order);
+const GUIDES = [
+  { slug: 'rainy-day', title: '비 오는 날 아이랑 갈 곳', h1: '비 오는 날 부산에서 아이랑 갈 곳',
+    desc: '비 오는 날에도 아이와 놀 수 있는 부산의 실내 키즈카페, 공공시설, 체험 공간을 모았어요.',
+    intro: ['비가 오면 공원이나 해변은 어려워요. 이런 날에는 실내에서 몸을 움직이며 놀 수 있는 곳이 필요해요. 부산에는 무료로 이용하는 공공형 키즈카페와 들락날락 어린이 공간, 도서관이 있고, 시간 단위로 놀 수 있는 유료 키즈카페도 많아요.',
+      '무료 시설은 예약이 필요하거나 회차별 인원이 정해진 곳이 많아서, 비 오는 날에는 자리가 빨리 찰 수 있어요. 가기 전에 예약 여부를 꼭 확인하세요.'],
+    tips: ['무료 공공시설은 월요일 휴관이 많아요. 월요일에는 키즈카페나 체험 공간을 먼저 살펴보세요.', '실내라도 아이 옷이 젖을 수 있으니 여벌 옷과 양말을 챙기세요.', '미끄럼 방지 양말이 필요한 곳이 많아요. 현장에서 사거나 미리 챙기세요.'],
+    filter: p => p.cat !== 'benefit' && p.env === 'in' },
+  { slug: 'summer-water', title: '여름 물놀이', h1: '여름에 부산에서 아이랑 물놀이하기 좋은 곳',
+    desc: '부산의 무료 어린이 물놀이장, 바닥분수, 해수욕장 등 여름 물놀이 장소를 모았어요.',
+    intro: ['부산은 바다와 가까워서 여름 물놀이 선택지가 많아요. 해수욕장은 정해진 기간에만 문을 열고, 무료 어린이 물놀이장과 바닥분수도 여름에만 운영해요.',
+      '운영 기간과 시간은 해마다 달라지니, 가기 전에 올해 일정을 꼭 확인하세요. 안전요원이 있는 시간대에만 물에 들어가는 게 좋아요.'],
+    tips: ['수영복과 여벌 옷, 수건을 챙기세요.', '한낮에는 그늘이 적으니 모자와 물을 준비하세요.', '물놀이장은 운영 기간이 짧고 휴게시간이 있는 곳이 많아요.'],
+    filter: p => p.season === '여름' || /물놀이|분수|해수욕장/.test(p.name) },
+  { slug: 'winter-indoor', title: '겨울 실내 놀이', h1: '추운 겨울에 부산에서 아이랑 실내에서 놀 곳',
+    desc: '춥고 바람 부는 겨울에 아이와 따뜻하게 놀 수 있는 부산의 실내 놀이 장소를 모았어요.',
+    intro: ['겨울에는 바깥에서 오래 놀기 어려워서 실내 놀이 장소를 찾는 분이 많아요. 도서관의 어린이 공간, 공공형 키즈카페, 박물관과 과학관, 아쿠아리움처럼 날씨와 상관없이 즐길 수 있는 곳을 모았어요.',
+      '방학 기간에는 사람이 많아지니 되도록 평일 오전이나 개장 직후에 가면 좋아요.'],
+    tips: ['실내가 따뜻해서 겉옷을 벗기 쉽게 입히세요.', '독감 유행 철에는 사람이 많은 곳을 피해 한산한 시간대를 고르세요.', '12~2월에만 하는 체험도 있어요. 장소 설명을 확인하세요.'],
+    filter: p => p.cat !== 'benefit' && isIn(p) },
+  { slug: 'free-places', title: '무료로 갈 수 있는 곳', h1: '부산에서 아이랑 무료로 갈 수 있는 곳',
+    desc: '입장료 없이 아이와 갈 수 있는 부산의 공공시설, 공원, 도서관, 공공형 키즈카페를 모았어요.',
+    intro: ['아이와 자주 나가려면 비용도 중요해요. 부산에는 입장료 없이 이용할 수 있는 공공형 키즈카페, 들락날락 어린이 공간, 도서관, 박물관, 공원이 많아요.',
+      '무료 시설도 예약이 필요하거나 이용 대상이 정해진 곳이 있어요. 부산에 사는 영유아만 이용할 수 있는 곳도 있으니 설명을 확인하세요.'],
+    tips: ['예약이 필요한 공공시설은 매월 정해진 날 예약이 열리는 경우가 많아요.', '주차는 유료인 곳이 있어요. 대중교통을 이용하면 부담이 적어요.', '무료라도 운영 요일과 휴관일이 제각각이에요.'],
+    filter: p => p.cost === 0 && p.cat !== 'benefit' },
+  { slug: 'baby', title: '0~2세 아기랑 갈 곳', h1: '부산에서 0~2세 아기랑 갈 곳',
+    desc: '수유실과 기저귀 교환대가 있는 곳을 포함해, 0~2세 아기와 함께 갈 수 있는 부산의 장소를 모았어요.',
+    intro: ['아기와 나갈 때는 수유실과 기저귀 교환대가 있는지가 가장 중요해요. 이 모음에서는 0~2세 아이가 이용할 수 있는 곳을 모았고, 수유실이나 기저귀 교환대가 있는 곳은 표시했어요.',
+      '영아는 이용 조건이 따로 있는 곳이 많아요. 보호자 동반 여부와 입장 가능 월령은 방문 전에 꼭 확인하세요.'],
+    tips: ['수유실과 기저귀 교환대 정보는 부산시 자료(2025년 9월 기준)를 따라요. 바뀌었을 수 있어요.', '낮잠 시간을 피해서 가면 아이가 덜 힘들어해요.', '유모차가 들어갈 수 있는지도 미리 확인하세요.'],
+    filter: p => p.cat !== 'benefit' && p.age && p.age.includes('baby'), care: true },
+  { slug: 'preschool', title: '3~5세 유아와 갈 곳', h1: '부산에서 3~5세 유아와 갈 곳',
+    desc: '3~5세 유아가 몸을 쓰며 놀 수 있는 부산의 키즈카페, 체험 공간, 공원을 모았어요.',
+    intro: ['3~5세는 몸을 크게 쓰고 역할놀이나 체험을 좋아하는 시기예요. 유아가 이용할 수 있는 공공형 키즈카페, 체험·동물 공간, 숲체험원, 공원을 모았어요.',
+      '체험 시설은 연령과 키 제한이 있는 곳이 있어요. 아이의 나이와 키를 확인한 뒤 가세요.'],
+    tips: ['체험은 회차 예약이 필요한 곳이 많아요.', '활동량이 많아서 물과 간식, 여벌 옷을 챙기면 좋아요.', '동물 체험은 위생을 위해 손 씻을 곳이 있는지 확인하세요.'],
+    filter: p => p.cat !== 'benefit' && p.age && p.age.includes('toddler') },
+  { slug: 'elementary', title: '초등학생과 갈 곳', h1: '부산에서 초등학생과 갈 곳',
+    desc: '초등 저학년과 고학년이 즐길 수 있는 부산의 체험 공간, 과학관, 트램폴린, 공원을 모았어요.',
+    intro: ['초등학생은 체험과 학습, 몸 쓰는 놀이를 함께 즐길 수 있는 곳이 좋아요. 과학관과 박물관, 직업 체험, 트램폴린, 자연 체험처럼 아이가 직접 해보는 곳을 모았어요.',
+      '키 제한이 있는 놀이기구나 체험이 있어서, 방문 전에 확인하는 게 좋아요.'],
+    tips: ['방학과 주말에는 예약이 빨리 차요.', '체험 시간이 길면 점심과 간식을 어떻게 할지 미리 정하세요.', '자전거나 킥보드를 탈 수 있는 공원도 있어요.'],
+    filter: p => p.cat !== 'benefit' && p.age && (p.age.includes('kid') || p.age.includes('big')) },
+  { slug: 'outdoor', title: '주말 야외 나들이', h1: '주말에 부산에서 아이랑 나들이하기 좋은 야외 장소',
+    desc: '공원, 숲, 해변, 생태공원처럼 아이와 주말 나들이하기 좋은 부산의 야외 장소를 모았어요.',
+    intro: ['날씨가 좋은 주말에는 바깥에서 뛰어놀게 해주세요. 부산에는 바다와 숲, 강을 끼고 있는 공원이 많아서 산책, 자전거, 피크닉을 즐기기 좋아요.',
+      '야외 장소는 주차장이 일찍 차는 곳이 있어서 오전에 가는 게 좋아요.'],
+    tips: ['돗자리, 모자, 물을 챙기세요.', '해안과 산길은 유모차가 다니기 어려운 구간이 있어요.', '여름과 겨울에는 낮 시간대 기온을 확인하고 가세요.'],
+    filter: p => p.cat === 'nature' && (p.env === 'out' || p.env === 'both') && !p.season },
+];
+const guideUrls = [];
+GUIDES.forEach(g => {
+  const arr = sortG(PLACES.filter(g.filter)).slice(0, 30);
+  if (!arr.length) return;
+  const li = x => `<li><a class="t" href="../place/${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(guLabel(x))} · ${costText(x)} · ${esc(ageText(x))}${g.care && (x.nurse || x.diaper) ? ' · ' + [x.nurse ? '수유실' : '', x.diaper ? '기저귀 교환대' : ''].filter(Boolean).join('·') : ''}<br>${esc(short(x.tip, 90))}</p></li>`;
+  const body = `<div class="crumb"><a href="../index.html">홈</a> › <a href="index.html">추천 가이드</a> › ${esc(g.title)}</div>
+<h1>${esc(g.h1)}</h1>${g.intro.map(t => `<p>${esc(t)}</p>`).join('')}
+<h2>미리 알아두면 좋은 점</h2><ul>${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+<h2>추천 장소 ${arr.length}곳</h2><ul class="plain">${arr.map(li).join('')}</ul>
+<p class="note">장소 정보는 ${today} 기준으로 정리했어요. 운영시간과 요금은 바뀔 수 있으니 방문 전에 확인하세요. 더 많은 장소는 <a href="../list.html">전체 목록</a>에서 볼 수 있어요.</p>`;
+  write(`guide/${g.slug}.html`, layout({ rel: '../', path: `guide/${g.slug}.html`, title: `${g.h1} ${arr.length}곳 - ${SITE}`, desc: g.desc, body }));
+  urls.push({ loc: `guide/${g.slug}.html`, pri: '0.8' });
+  guideUrls.push({ slug: g.slug, title: g.h1, desc: g.desc, n: arr.length });
+});
+write('guide/index.html', layout({ rel: '../', path: 'guide/index.html', title: `부산 아이랑 추천 가이드 - ${SITE}`,
+  desc: '비 오는 날, 여름 물놀이, 겨울 실내, 무료 장소, 연령별로 부산에서 아이랑 갈 곳을 골라 모은 가이드예요.',
+  body: `<h1>부산 아이랑 추천 가이드</h1><p>상황과 아이 나이에 맞춰 갈 곳을 골라 모았어요.</p>
+<ul class="plain">${guideUrls.map(x => `<li><a class="t" href="${x.slug}.html">${esc(x.title)}</a><p>${esc(x.desc)} (${x.n}곳)</p></li>`).join('')}</ul>` }));
+urls.push({ loc: 'guide/index.html', pri: '0.9' });
 
 // ── 소개 / 개인정보처리방침 / 문의 ──
 write('about.html', layout({ rel: '', path: 'about.html', title: `소개 - ${SITE}`,
