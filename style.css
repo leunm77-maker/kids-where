@@ -1,0 +1,20 @@
+:root{--paper:#F4FAF7;--ink:#1F2A44;--muted:#5B6782;--line:#D5E3DC;--sun:#FFC93C;--leaf:#2FAE7C;--card:#fff;
+--head:'Jua','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+a{color:#0B5FCC}.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 16px;font:400 1.2rem var(--head)}
+.top a{color:var(--ink);text-decoration:none}.top span{background:var(--sun);padding:0 .3em;border-radius:.3em}
+.crumb{font-size:.85rem;color:var(--muted);margin-bottom:8px}.crumb a{color:var(--muted)}
+h1{font:400 clamp(1.7rem,6vw,2.3rem)/1.25 var(--head);margin:4px 0 12px}h2{font:400 1.3rem var(--head);margin:28px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tag{font-size:.8rem;padding:2px 10px;border-radius:999px;background:#E6F1EC}
+.tag.kid{background:#FFE3EA}.tag.pub{background:#D3F0E2}.tag.nat{background:#E2F3C8}.tag.ben{background:#E9DEFF}.tag.exp{background:#FFE6D1}
+.tag.gu{background:#DCEBFF}.tag.free{background:#FFF0C2}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
+th{width:7.5em;color:var(--muted);font-weight:500}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);font:500 .9rem var(--body);padding:8px 14px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.btn.main{background:var(--leaf);color:#fff}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:10px}ul.plain li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+ul.plain a.t{font:400 1.1rem var(--head);color:var(--ink);text-decoration:none}ul.plain p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.note{font-size:.85rem;color:var(--muted);margin-top:24px}footer{margin-top:36px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--muted);margin-right:12px}p{margin:0 0 12px}
