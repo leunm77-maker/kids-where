@@ -1,4 +1,5 @@
-// 사용법: BASE=https://내도메인.com node tools/build.js <원본 index.html> <출력 폴더>
+// 사용법: BASE=https://내도메인.com CNAME=내도메인.com node tools/build.js <원본 index.html> <출력 폴더>
+// (CNAME 은 GitHub Pages 에 커스텀 도메인을 연결할 때만 넣어요)
 // 원본 index.html 의 PLACES 데이터를 읽어 장소별 상세 페이지, 구별 목록, 전체 목록,
 // 소개/개인정보/문의 페이지, sitemap.xml, robots.txt 를 만들어요.
 const fs = require('fs'), path = require('path');
@@ -177,6 +178,7 @@ write('404.html', layout({ rel: '/', path: '404.html', title: `페이지를 찾�
 // ── sitemap / robots / 메인 ──
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${BASE}/${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + '\n</urlset>\n');
+if (process.env.CNAME) write('CNAME', process.env.CNAME + '\n');
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write('index.html', html.replace(/__BASE__/g, BASE));
 console.log(`OK: 장소 ${PLACES.length}곳, 페이지 ${urls.length}개, BASE=${BASE}`);
