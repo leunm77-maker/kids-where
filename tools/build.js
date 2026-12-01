@@ -30,7 +30,10 @@ const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent(regio
 const short = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
 const catOrder = Object.keys(CATS).sort((a, b) => CATS[a].order - CATS[b].order);
 
+const GTAG = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NBQ33BQW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>`;
 function write(rel, content) {
+  if (rel.endsWith('.html') && !content.includes('googletagmanager')) content = content.replace(/<head>/i, m => m + GTAG);
   const f = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, content);
@@ -246,7 +249,7 @@ write('privacy.html', layout({ rel: '', path: 'privacy.html', title: `개인정�
   body: `<h1>개인정보처리방침</h1><p>시행일: ${today}</p>
 <h2>1. 수집하는 개인정보</h2><p>${SITE}는 회원가입이 없고 이름, 연락처, 주소 같은 개인정보를 직접 수집하지 않아요.</p>
 <h2>2. 기기에 저장되는 정보</h2><p>‘찜한 곳’ 목록은 이용자의 브라우저(로컬 저장소)에만 저장되고 서버로 보내지지 않아요. 브라우저 설정에서 언제든 지울 수 있어요.</p>
-<h2>3. 접속 기록</h2><p>이 사이트는 GitHub Pages로 제공돼요. 접속 기록(IP 주소, 브라우저 정보 등)은 호스팅 제공자의 정책에 따라 처리될 수 있어요.</p>
+<h2>3. 접속 기록과 방문 통계</h2><p>방문 통계를 위해 구글 애널리틱스(Google Tag)를 사용해요. 쿠키 등으로 방문 페이지, 이용 기기 같은 익명화된 통계 정보를 수집하고, 개인을 식별하는 정보는 수집하지 않아요. 브라우저에서 쿠키를 차단하거나 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">구글 애널리틱스 차단 부가기능</a>을 설치해 수집을 막을 수 있어요. </p><p>이 사이트는 GitHub Pages로 제공돼요. 접속 기록(IP 주소, 브라우저 정보 등)은 호스팅 제공자의 정책에 따라 처리될 수 있어요.</p>
 <h2>4. 광고와 쿠키</h2><p>이 사이트는 구글 애드센스 같은 제3자 광고를 게재할 수 있어요. 광고가 게재되면 구글을 포함한 제3자 광고 사업자가 이용자의 이전 방문 기록을 바탕으로 광고를 보여주기 위해 쿠키를 사용할 수 있어요. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있어요.</p>
 <h2>5. 외부 링크</h2><p>지도(네이버 지도)나 시설 누리집으로 연결되는 링크가 있어요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
 <h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>를 이용해 주세요.</p>` }));
