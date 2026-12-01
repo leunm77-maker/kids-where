@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://leunm77-maker.github.io/kids-where/sitemap.xml
+Sitemap: https://kidwhere.kr/sitemap.xml
