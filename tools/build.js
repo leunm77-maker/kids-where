@@ -26,7 +26,7 @@ const ageText = p => (!p.age || p.age.length >= 4) ? '전 연령' : p.age.map(a 
 const costText = p => p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요금 확인 필요';
 const envText = p => ENV_LABEL[p.env] || '해당 없음';
 const guLabel = p => p.gu === '전역' ? regionName(p.region) + ' 어디서나' : p.gu;
-const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent(regionName(p.region) + ' ' + (p.q || p.name));
+const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent((p.region === 'busan' ? '' : regionName(p.region) + ' ') + (p.q || p.name));
 const short = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
 const catOrder = Object.keys(CATS).sort((a, b) => CATS[a].order - CATS[b].order);
 

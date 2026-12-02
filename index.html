@@ -820,7 +820,7 @@ function match(p){
   return true;
 }
 const results=()=>PLACES.filter(match).sort(byOrder);
-const mapUrl=p=>'https://map.naver.com/p/search/'+encodeURIComponent(regionName(p.region)+' '+(p.q||p.name));
+const mapUrl=p=>'https://map.naver.com/p/search/'+encodeURIComponent((p.region==='busan'?'':regionName(p.region)+' ')+(p.q||p.name));
 
 function tagsHTML(p){
   const c=CATS[p.cat];
