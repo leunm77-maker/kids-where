@@ -61,12 +61,12 @@ ul.plain a.t{font:400 1.1rem var(--head);color:var(--ink);text-decoration:none}u
 footer a{color:var(--muted);margin-right:12px}p{margin:0 0 12px}`;
 write('style.css', CSS);
 
-function layout({ rel, path: p, title, desc, body, ld }) {
-  const url = BASE + '/' + p;
+function layout({ rel, path: p, title, desc, body, ld, canonical, noindex }) {
+  const url = BASE + '/' + (canonical || p);
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}"><meta name="theme-color" content="#FFC93C">
+<link rel="canonical" href="${url}">${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${SITE}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
@@ -81,6 +81,7 @@ ${body}
 }
 
 const urls = [{ loc: '', pri: '1.0' }];
+const isForest = p => /유아숲체험원|숲속모험놀이장/.test(p.name);
 const byGu = {};
 PLACES.forEach(p => (byGu[p.gu] = byGu[p.gu] || []).push(p));
 
@@ -109,6 +110,7 @@ ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain
 <p class="note">이 정보는 시설 공식 안내와 지도 앱, 부산시 자료 등을 바탕으로 정리했어요. 바뀐 내용은 <a href="../contact.html">문의·정정 요청</a>으로 알려 주세요.</p>`;
   write(`place/${p.id}.html`, layout({
     rel: '../', path: `place/${p.id}.html`,
+    canonical: isForest(p) ? 'guide/forest-kids.html' : undefined, noindex: isForest(p),
     title: `${p.name} | ${guLabel(p)} 아이랑 가기 정보 - ${SITE}`,
     desc: short(`${p.name}(${guLabel(p)}) ${p.tip}`, 120),
     body,
@@ -117,7 +119,7 @@ ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain
       { '@type': 'ListItem', position: 2, name: guLabel(p), item: GU[p.gu] ? `${BASE}/gu/${GU[p.gu]}.html` : BASE + '/' },
       { '@type': 'ListItem', position: 3, name: p.name } ] },
   }));
-  urls.push({ loc: `place/${p.id}.html`, pri: '0.6' });
+  if (!isForest(p)) urls.push({ loc: `place/${p.id}.html`, pri: '0.6' });
 });
 
 const listItems = arr => `<ul class="plain">${arr.map(x => `<li><a class="t" href="@R@place/${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(short(x.tip, 80))}</p></li>`).join('')}</ul>`;
@@ -207,6 +209,17 @@ const GUIDES = [
     tips: ['돗자리, 모자, 물을 챙기세요.', '해안과 산길은 유모차가 다니기 어려운 구간이 있어요.', '여름과 겨울에는 낮 시간대 기온을 확인하고 가세요.'],
     filter: p => p.cat === 'nature' && (p.env === 'out' || p.env === 'both') && !p.season },
 ];
+
+function forestTable(arr) {
+  const rows = arr.slice().sort((a, b) => a.gu.localeCompare(b.gu, 'ko')).map(x => {
+    const tel = (x.tip.match(/전화 ([\d-]+)/) || [])[1];
+    const addr = (x.q && /\d/.test(x.q)) ? (x.q.startsWith(x.gu) ? x.q : x.gu + ' ' + x.q) : x.gu;
+    return `<tr><td><b>${esc(x.name.replace(' 유아숲체험원', ''))}</b><br><span style="color:var(--muted);font-size:.85rem">${esc(x.gu)}</span></td><td>${esc(addr)}</td><td>${tel ? `<a href="tel:${tel}">${tel}</a>` : '-'}</td><td><a href="${mapUrl(x)}" target="_blank" rel="noopener">지도</a></td></tr>`;
+  }).join('');
+  return `<h2>부산 유아숲체험원 ${arr.length}곳 위치와 연락처</h2>
+<p>운영일과 예약 방법은 곳마다 달라서, 가기 전에 전화로 문의하는 게 가장 정확해요. 아래 번호는 부산시 공식 안내 기준이에요.</p>
+<div class="box" style="overflow-x:auto"><table style="min-width:520px"><tr><th style="width:auto">이름</th><th style="width:auto">위치</th><th style="width:auto">전화</th><th style="width:auto">지도</th></tr>${rows}</table></div>`;
+}
 const guideUrls = [];
 GUIDES.forEach(g => {
   const arr = sortG(PLACES.filter(g.filter)).slice(0, 30);
@@ -215,7 +228,7 @@ GUIDES.forEach(g => {
   const body = `<div class="crumb"><a href="../index.html">홈</a> › <a href="index.html">추천 가이드</a> › ${esc(g.title)}</div>
 <h1>${esc(g.h1)}</h1>${g.intro.map(t => `<p>${esc(t)}</p>`).join('')}
 <h2>미리 알아두면 좋은 점</h2><ul>${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-<h2>추천 장소 ${arr.length}곳</h2><ul class="plain">${arr.map(li).join('')}</ul>
+${g.slug === 'forest-kids' ? forestTable(arr) : `<h2>추천 장소 ${arr.length}곳</h2><ul class="plain">${arr.map(li).join('')}</ul>`}
 <p class="note">장소 정보는 ${today} 기준으로 정리했어요. 운영시간과 요금은 바뀔 수 있으니 방문 전에 확인하세요. 더 많은 장소는 <a href="../list.html">전체 목록</a>에서 볼 수 있어요.</p>`;
   write(`guide/${g.slug}.html`, layout({ rel: '../', path: `guide/${g.slug}.html`, title: `${g.h1} ${arr.length}곳 - ${SITE}`, desc: g.desc, body }));
   urls.push({ loc: `guide/${g.slug}.html`, pri: '0.8' });
