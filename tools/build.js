@@ -12,7 +12,7 @@ const today = new Date().toISOString().slice(0, 10);
 const html = fs.readFileSync(SRC, 'utf8');
 const scripts = html.match(/<script>[\s\S]*?<\/script>/g);
 const js = scripts[scripts.length - 1].replace(/^<script>|<\/script>$/g, '');
-const i = js.indexOf('const REGIONS='), j = js.indexOf('DALLAK.forEach'), k = js.indexOf('\n});', j) + 4;
+const i = js.indexOf('const REGIONS='), j = js.indexOf('DALLAK.forEach'), k = js.indexOf('// ── 상태');
 const { REGIONS, CATS, ENV_LABEL, PLACES } =
   new Function(js.slice(i, k) + ';return {REGIONS,CATS,ENV_LABEL,PLACES};')();
 
