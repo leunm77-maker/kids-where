@@ -59,6 +59,7 @@ ul.list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
 .card.off{opacity:.6}
 .card .em{font-size:2rem;grid-row:span 2}
+.ph{grid-column:1/4;margin:0 0 6px}.ph img{display:block;width:100%;height:auto;max-height:240px;object-fit:cover;border-radius:12px}.ph figcaption{font-size:.72rem;color:var(--muted);margin-top:3px}
 .card h3{font:400 1.2rem var(--head);margin:0}
 .card p{margin:0;color:var(--muted);font-size:.92rem}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
@@ -793,6 +794,11 @@ PLACES.forEach(p=>{if(p.cat==='public'&&p.name.includes('들락날락')&&p.cost=
 // 공공 시설이라 무료로 확정한 곳
 ['부산해양자연사박물관','부산근현대역사관','한국신발관','동구 시민마당','연제구 육아종합지원센터','사상구 육아종합지원센터'].forEach(n=>PLACES.forEach(p=>{if(p.cat==='public'&&p.name.startsWith(n))p.cost=0;}));
 
+// 장소 사진 (직접 찍은 사진이나 공공누리 1유형처럼 쓸 수 있는 사진만 넣어요)
+const PHOTOS={
+};
+PLACES.forEach(p=>{if(PHOTOS[p.id])p.img=PHOTOS[p.id];});
+
 // ── 상태 ────────────────────────────────────────────────────────
 // cond: 완전 무료(free) · 실내(in) · 야외(out), 여러 개 선택
 const sel={region:'busan',gu:[],cat:null,age:[],cond:[]};
@@ -845,9 +851,13 @@ function actionsHTML(p){
   return map+link+more;
 }
 
+function photoHTML(p){
+  return p.img?`<figure class="ph"><img src="${p.img.src}" alt="${p.name}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${p.img.by}</figcaption></figure>`:'';
+}
 function cardHTML(p){
   const f=favs.includes(p.id);
   return `<li class="card${inSeason(p)?'':' off'}">
+    ${photoHTML(p)}
     <span class="em" aria-hidden="true">${p.em}</span>
     <div><h3>${p.name}</h3><p>${p.tip}</p></div>
     <button class="fav" data-fav="${p.id}" aria-pressed="${f}" aria-label="${p.name} 찜하기">${f?'♥':'♡'}</button>
@@ -935,7 +945,7 @@ $('#go').onclick=()=>{
   const pickedCat=cats[Math.floor(Math.random()*cats.length)];
   const pool=r.filter(x=>x.cat===pickedCat);
   const p=pool[Math.floor(Math.random()*pool.length)];
-  pickBox.innerHTML=`<div class="pick"><div class="big" aria-hidden="true">${p.em}</div>
+  pickBox.innerHTML=`<div class="pick">${photoHTML(p)}<div class="big" aria-hidden="true">${p.em}</div>
     <h2>${p.name}</h2><p class="where">${regionName(p.region)} ${p.gu}</p><p>${p.tip}</p>
     <div class="tags">${tagsHTML(p)}</div>
     <div class="actions">${actionsHTML(p)}

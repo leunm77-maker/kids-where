@@ -102,6 +102,7 @@ PLACES.forEach(p => {
   const guLink = GU[p.gu] ? `<a href="../gu/${GU[p.gu]}.html">${esc(guLabel(p))}</a>` : esc(guLabel(p));
   const body = `<div class="crumb"><a href="../index.html">홈</a> › ${guLink} › ${esc(p.name)}</div>
 <h1>${p.em} ${esc(p.name)}</h1>
+${p.img ? `<figure style="margin:0 0 14px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:auto;border-radius:14px;display:block"><figcaption style="font-size:.8rem;color:var(--muted);margin-top:4px">${esc(p.img.by)}</figcaption></figure>` : ''}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
 <div class="box"><p>${esc(p.tip)}</p></div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}</div>
