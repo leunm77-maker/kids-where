@@ -713,8 +713,8 @@ DALLAK.forEach(([no,gu,name,nurse,diaper,note])=>{
     id:'d-'+String(no).padStart(3,'0'), region:'busan', gu, cat:'public',
     em:name.includes('도서관')?'📚':'🧸',
     name:name.includes('들락날락')?name:name+' 들락날락', q:(DX[name]&&DX[name].q)||DQ[name]||name,
-    age:(DX[name]&&DX[name].age)||['baby','toddler'], env:'in', cost:DX[name]?DX[name].cost:2, nurse:!!nurse, diaper:!!diaper,
-    tip:(DX[name]&&DX[name].tip)||`부산시 들락날락 어린이 공간이 있는 곳이에요. ${note?note+' ':''}이용 시간과 요금은 가기 전에 확인하세요.`,
+    age:(DX[name]&&DX[name].age)||['baby','toddler'], env:'in', cost:(DX[name]&&DX[name].cost!==undefined)?DX[name].cost:(name.includes('도서관')?0:2), nurse:!!nurse, diaper:!!diaper,
+    tip:(DX[name]&&DX[name].tip)||`부산시 들락날락 어린이 공간이 있는 곳이에요. ${note?note+' ':''}이용 시간은 가기 전에 확인하세요.`,
     link:(DX[name]&&DX[name].link)?{t:DX[name].link[0],u:DX[name].link[1]}:{t:'들락날락 누리집',u:'https://www.busan.go.kr/bschild/index.nm'}
   });
 });
