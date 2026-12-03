@@ -105,7 +105,7 @@ PLACES.forEach(p => {
 ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">${esc(p.img.by)}</figcaption></figure>` : ''}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
 <div class="box"><p>${esc(p.tip)}</p></div>
-<div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}</div>
+<div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}</div>
 <h2>한눈에 보기</h2><div class="box"><table>${rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain">${related.map(x => `<li><a class="t" href="${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(short(x.tip, 70))}</p></li>`).join('')}</ul>` : ''}
 <p class="note">이 정보는 시설 공식 안내와 지도 앱, 부산시 자료 등을 바탕으로 정리했어요. 바뀐 내용은 <a href="../contact.html">문의·정정 요청</a>으로 알려 주세요.</p>`;
