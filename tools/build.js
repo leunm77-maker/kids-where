@@ -7,6 +7,7 @@ const SRC = process.argv[2], OUT = process.argv[3];
 const BASE = (process.env.BASE || 'https://leunm77-maker.github.io/kids-where').replace(/\/$/, '');
 const SITE = '아이랑 어디가지?';
 const ISSUES = 'https://github.com/leunm77-maker/kids-where/issues';
+const ARTICLES = require('./articles.js');
 const today = new Date().toISOString().slice(0, 10);
 
 const html = fs.readFileSync(SRC, 'utf8');
@@ -107,6 +108,7 @@ ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.
 <div class="box"><p>${esc(p.tip)}</p></div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}</div>
 <h2>한눈에 보기</h2><div class="box"><table>${rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
+${ARTICLES.filter(a => a.places.includes(p.id)).map(a => `<h2>관련 글</h2><ul class="plain"><li><a class="t" href="../guide/${a.slug}.html">${esc(a.title)}</a><p>${esc(a.desc)}</p></li></ul>`).join('')}
 ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain">${related.map(x => `<li><a class="t" href="${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(short(x.tip, 70))}</p></li>`).join('')}</ul>` : ''}
 <p class="note">이 정보는 시설 공식 안내와 지도 앱, 부산시 자료 등을 바탕으로 정리했어요. 바뀐 내용은 <a href="../contact.html">문의·정정 요청</a>으로 알려 주세요.</p>`;
   write(`place/${p.id}.html`, layout({
@@ -235,10 +237,21 @@ ${g.slug === 'forest-kids' ? forestTable(arr) : `<h2>추천 장소 ${arr.length}
   urls.push({ loc: `guide/${g.slug}.html`, pri: '0.8' });
   guideUrls.push({ slug: g.slug, title: g.h1, desc: g.desc, n: arr.length });
 });
+ARTICLES.forEach(a => {
+  const body = `<div class="crumb"><a href="../index.html">홈</a> › <a href="index.html">추천 가이드</a> › ${esc(a.title)}</div>
+<h1>${esc(a.h1)}</h1><p class="note" style="margin-top:0">직접 다녀온 경험을 바탕으로 정리했어요 · ${a.date.replace(/-/g, '.')}</p>
+${a.sections.map(s => `<h2>${esc(s.h)}</h2>${s.html}`).join('')}
+${a.reviews && a.reviews.length ? `<h2>블로그 후기</h2><ul>${a.reviews.map(r => `<li><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join('')}</ul>` : ''}
+<p class="note">${esc(a.note)} 더 많은 장소는 <a href="../list.html">전체 목록</a>에서 볼 수 있어요.</p>`;
+  write(`guide/${a.slug}.html`, layout({ rel: '../', path: `guide/${a.slug}.html`, title: `${a.h1} - ${SITE}`, desc: a.desc, body,
+    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: a.h1, description: a.desc, datePublished: a.date, dateModified: a.date, inLanguage: 'ko', mainEntityOfPage: `${BASE}/guide/${a.slug}.html` } }));
+  urls.push({ loc: `guide/${a.slug}.html`, pri: '0.8' });
+  guideUrls.unshift({ slug: a.slug, title: a.h1, desc: a.desc, n: null });
+});
 write('guide/index.html', layout({ rel: '../', path: 'guide/index.html', title: `부산 아이랑 추천 가이드 - ${SITE}`,
   desc: '비 오는 날, 여름 물놀이, 겨울 실내, 무료 장소, 연령별로 부산에서 아이랑 갈 곳을 골라 모은 가이드예요.',
   body: `<h1>부산 아이랑 추천 가이드</h1><p>상황과 아이 나이에 맞춰 갈 곳을 골라 모았어요.</p>
-<ul class="plain">${guideUrls.map(x => `<li><a class="t" href="${x.slug}.html">${esc(x.title)}</a><p>${esc(x.desc)} (${x.n}곳)</p></li>`).join('')}</ul>` }));
+<ul class="plain">${guideUrls.map(x => `<li><a class="t" href="${x.slug}.html">${esc(x.title)}</a><p>${esc(x.desc)}${x.n ? ` (${x.n}곳)` : ''}</p></li>`).join('')}</ul>` }));
 urls.push({ loc: 'guide/index.html', pri: '0.9' });
 
 // ── 소개 / 개인정보처리방침 / 문의 ──
