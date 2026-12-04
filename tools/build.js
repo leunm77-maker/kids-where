@@ -24,7 +24,7 @@ const GU = { 강서구:'gangseo', 금정구:'geumjeong', 기장군:'gijang', 남
   연제구:'yeonje', 영도구:'yeongdo', 중구:'jung', 해운대구:'haeundae', 전역:'benefit' };
 const regionName = id => (REGIONS.find(r => r.id === id) || {}).name || '';
 const ageText = p => (!p.age || p.age.length >= 4) ? '전 연령' : p.age.map(a => AGE[a]).join(' · ');
-const costText = p => p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요금 확인 필요';
+const costText = p => p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요금 문의';
 const envText = p => ENV_LABEL[p.env] || '해당 없음';
 const guLabel = p => p.gu === '전역' ? regionName(p.region) + ' 어디서나' : p.gu;
 const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent((p.region === 'busan' ? '' : regionName(p.region) + ' ') + (p.q || p.name));
