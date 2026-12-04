@@ -132,13 +132,13 @@ module.exports = [
     ['당신처럼 애지중지 후기 (미미로그)', 'https://blog.naver.com/mimilog22/224444156726'],
   ],
   sections: [
-    { h: '걷기 시작한 아기, 어디로 첫 외출을 가면 좋을까요?', html: `<p>이제 막 걷기 시작한 아기는 넓은 곳에서 직접 걸어보는 걸 가장 좋아해요. 부산시민공원은 실내 놀이터와 잔디밭이 한곳에 있어서, 실내에서 한 번 놀고 바깥에서 걷게 하는 코스를 만들기 좋아요.</p>` },
+    { h: '걷기 시작한 아기, 어디로 첫 외출을 가면 좋을까요?', html: `<p>11월 26일 오전에 다녀왔어요. 이제 막 걷기 시작한 아기는 넓은 곳에서 직접 걸어보는 걸 가장 좋아해요. 부산시민공원은 실내 놀이터와 잔디밭이 한곳에 있어서, 실내에서 한 번 놀고 바깥에서 걷게 하는 코스를 만들기 좋아요.</p>` },
     { h: '이렇게 다녀왔어요', html: `<ol>
 <li><b>실내:</b> <a href="../place/b-kidcafe.html">당신처럼 애지중지</a>에서 놀기(0~5세 전용, 무료). 걷고, 기어오르고, 만져 보며 놀기에 좋아요.</li>
 <li><b>휴식:</b> 키즈카페 안에서는 음식물을 먹을 수 없어서 나와서 먹이고 쉬어요. 방문자센터에 수유실과 휴게실이 있어요.</li>
 <li><b>야외:</b> <a href="../place/b-citypark.html">부산시민공원</a> 잔디밭에서 아기가 직접 걷게 해요.</li></ol>` },
     { h: '시민공원 잔디밭: 걷기 연습하기 좋았어요', html: `<p>시민공원에는 잔디가 넓고 새가 많아서, 걷는 아기가 잔디와 산책로를 걸으며 새를 구경하는 걸 좋아했어요. 혼자 걸어보려는 모습을 옆에서 천천히 지켜볼 수 있었어요. 돗자리와 간식을 챙기면 중간에 앉아 쉬기도 편해요.</p>
-<figure style="margin:12px 0"><img src="../img/guide-first-walk.webp" alt="늦가을 부산시민공원 산책로를 걷는 아기" loading="lazy" style="width:100%;max-width:420px;border-radius:12px;display:block"><figcaption style="font-size:13px;color:#777;margin-top:6px">늦가을, 시민공원 산책로를 걷는 모습 (직접 촬영)</figcaption></figure>` },
+<figure style="margin:12px 0"><img src="../img/guide-first-walk.webp" alt="늦가을 부산시민공원 산책로를 걷는 아기" loading="lazy" style="width:100%;max-width:420px;border-radius:12px;display:block"><figcaption style="font-size:13px;color:#777;margin-top:6px">11월 26일 오전, 시민공원 산책로를 걷는 모습 (직접 촬영)</figcaption></figure>` },
     { h: '가기 전에: 주차, 유모차, 준비물', html: `<ul>
 <li><b>주차:</b> 시민공원 지하주차장은 유료이고 주말에는 일찍 차요. 오전에 가는 게 좋아요.</li>
 <li><b>유모차:</b> 생후 24개월 미만이면 방문자센터에서 <a href="../place/b-stroller.html">유모차를 무료로 빌릴 수</a> 있어요(09:00~17:00, 신분증 필요).</li>
