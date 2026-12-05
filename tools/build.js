@@ -69,7 +69,7 @@ function layout({ rel, path: p, title, desc, body, ld, canonical, noindex }) {
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${SITE}"><meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/img/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${rel}style.css">${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
@@ -108,6 +108,8 @@ ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
 <div class="box"><p>${esc(p.tip).replace(/\n/g, '<br>')}</p></div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}</div>
+<p><button class="btn" id="share" type="button" data-t="${esc(p.name)}">🔗 이 장소 공유하기</button></p>
+<script>document.getElementById('share').onclick=async function(){var b=this,u=location.href.split('#')[0]+(location.search?'&':'?')+'utm_source=share&utm_medium=button',d={title:b.dataset.t+' - 아이랑 어디가지?',url:u};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='✅ 링크를 복사했어요'}catch(e){b.textContent='주소창의 링크를 복사해 주세요'}setTimeout(function(){b.textContent='🔗 이 장소 공유하기'},2500)};</script>
 <h2>한눈에 보기</h2><div class="box"><table>${rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 ${ARTICLES.filter(a => a.places.includes(p.id)).map(a => `<h2>관련 글</h2><ul class="plain"><li><a class="t" href="../guide/${a.slug}.html">${esc(a.title)}</a><p>${esc(a.desc)}</p></li></ul>`).join('')}
 ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain">${related.map(x => `<li><a class="t" href="${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(short(x.tip, 70))}</p></li>`).join('')}</ul>` : ''}

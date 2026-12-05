@@ -8,7 +8,7 @@
 <meta name="description" content="공공형 키즈카페, 무료 시설, 공공 혜택까지. 조건만 고르면 아이와 갈 곳을 골라줘요. 부산에서 시작해 전국으로 넓혀가는 중.">
 <link rel="canonical" href="https://kidwhere.kr/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="아이랑 어디가지?"><meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="아이랑 어디가지? | 부산"><meta property="og:url" content="https://kidwhere.kr/">
+<meta property="og:title" content="아이랑 어디가지? | 부산"><meta property="og:url" content="https://kidwhere.kr/"><meta property="og:image" content="https://kidwhere.kr/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kidwhere.kr/img/og.png">
 <meta property="og:description" content="공공형 키즈카페, 무료 시설, 공공 혜택까지. 조건만 고르면 아이와 갈 곳을 골라줘요.">
 <meta name="theme-color" content="#FFC93C">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
@@ -147,6 +147,7 @@ footer a{color:var(--muted)}
     <div class="view">
       <button class="btn" id="showAll">조건에 맞는 곳 모두 보기</button>
       <button class="btn" id="showFav">♥ 찜한 곳</button>
+      <button class="btn" id="share" type="button">🔗 친구에게 공유</button>
     </div>
     <ul class="list" id="list"></ul>
   </main>
@@ -1628,6 +1629,15 @@ $('#q').addEventListener('input',e=>{
   sel.q=e.target.value.trim(); pickBox.innerHTML='';
   render();
 });
+// 공유: 지원되면 기기 공유창, 아니면 링크 복사
+$('#share').onclick=async()=>{
+  const data={title:'아이랑 어디가지?',text:'부산 아이랑 갈 곳, 무료·공공시설 중심으로 골라 줘요.',url:'https://kidwhere.kr/?utm_source=share&utm_medium=button'};
+  const b=$('#share');
+  try{ if(navigator.share){await navigator.share(data);return} }catch(e){ if(e&&e.name==='AbortError')return; }
+  try{ await navigator.clipboard.writeText(data.url); b.textContent='✅ 링크를 복사했어요'; }
+  catch(e){ b.textContent='주소창의 링크를 복사해 주세요'; }
+  setTimeout(()=>{b.textContent='🔗 친구에게 공유'},2500);
+};
 $('#showAll').onclick=()=>{mode='all';render()};
 $('#showFav').onclick=()=>{mode='fav';render()};
 list.addEventListener('click',e=>{
