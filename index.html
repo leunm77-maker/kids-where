@@ -81,6 +81,14 @@ ul.list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 footer{margin-top:40px;font-size:.82rem;color:var(--muted)}
 footer p{margin:0 0 8px}
 footer a{color:var(--muted)}
+.near{display:flex;flex-wrap:wrap;gap:8px}
+.locmsg{margin:8px 0 0;color:var(--muted);font-size:.88rem}.locmsg:empty{display:none}
+#mapWrap{margin-top:12px}#map{height:360px;border-radius:16px;border:2px solid var(--line);z-index:0}
+.maphint{margin:6px 0 0;color:var(--muted);font-size:.82rem}
+.gubw{background:none;border:0}
+.gub{transform:translate(-50%,-50%);display:inline-block;white-space:nowrap;background:#fff;color:#1F2A44;border:2px solid #1F2A44;border-radius:999px;padding:2px 9px;font:600 12px/1.5 var(--body);cursor:pointer;box-shadow:0 2px 0 rgba(31,42,68,.25)}
+.gub b{margin-left:4px}.gub.on{background:var(--chip-on);color:var(--chip-on-ink)}.gub.zero{opacity:.45}
+.tag.dist{background:#E1F0FF}
 @media (prefers-reduced-motion:reduce){.pick{animation:none}.go{transition:none}}
 </style>
 </head>
@@ -94,6 +102,15 @@ footer a{color:var(--muted)}
   <main>
     <div class="srch"><input id="q" type="search" placeholder="장소 이름이나 키워드로 찾기 (예: 도서관, 수영, 해운대)" aria-label="장소 검색" autocomplete="off" enterkeyhint="search"></div>
     <ul class="list" id="sres" aria-live="polite" style="margin:0 0 18px"></ul>
+    <fieldset><legend>가까운 곳 찾기</legend>
+      <div class="near">
+        <button class="chip" id="locBtn" type="button" aria-pressed="false">📍 내 위치에서 가까운 순</button>
+        <button class="chip" id="mapBtn" type="button" aria-pressed="false" aria-controls="mapWrap">🗺️ 지도로 보기</button>
+      </div>
+      <p class="locmsg" id="locMsg" aria-live="polite"></p>
+      <div id="mapWrap" hidden><div id="map" role="region" aria-label="부산 구·군별 장소 지도"></div>
+        <p class="maphint">숫자는 지금 조건에 맞는 장소 수예요. 구·군을 누르면 그 지역만 보여요. 지도 위 위치는 구·군 중심 기준이라 대략적이에요.</p></div>
+    </fieldset>
     <fieldset><legend>지역</legend>
       <select class="select" id="regionSel" aria-label="지역"></select>
       <button class="more" id="guToggle" type="button" aria-expanded="false" aria-controls="districts">지역 세부 선택 +</button>
@@ -137,9 +154,9 @@ footer a{color:var(--muted)}
   <footer>
     <p><a href="guide/index.html">추천 가이드</a> · <a href="list.html">전체 장소 목록</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="contact.html">문의·정정 요청</a></p>
     <p>운영시간, 요금, 휴관일, 예약 여부, 지원 대상은 자주 바뀌어요. 가기 전에 지도 앱이나 공식 누리집에서 꼭 확인하세요.</p>
-    <p>“요금 확인”으로 표시된 곳은 무료인지 유료인지 확인하지 못한 곳이에요.</p>
+    <p>“요금 문의”로 표시된 곳은 대상이나 서비스에 따라 요금이 달라, 직접 문의해야 하는 곳이에요.</p>
     <p>“오늘은 여기!” 버튼은 혜택·서비스를 뽑지 않고, 지금 철이 아닌 여름 한정 장소도 건너뛰어요.</p>
-    <p>수유실과 기저귀 교환대 표시는 부산시 ‘들락날락 영유아 시설현황’(2025년 9월 기준) 자료예요. 그 뒤에 바뀌었을 수 있어요.</p>
+    <p>수유실과 기저귀 교환대 정보는 부산시 제공 자료(2025년 9월 기준)이며, 현재 운영 여부와 위치는 방문 전 확인해 주세요.</p>
   </footer>
 </div>
 
@@ -167,6 +184,7 @@ const ENV_LABEL={in:'실내', out:'야외', both:'실내·야외'};
 // ── 장소·혜택 데이터 ───────────────────────────────────────────
 // age: baby(0~2세)/toddler(3~5세)/kid/big · env: in 실내 / out 야외 / both 둘 다 / none(혜택)
 // cost: 0 무료, 1 유료, 2 요금 문의
+// ll:[위도,경도] 를 넣으면 지도에 점이 찍히고 거리가 정확해져요(없으면 구·군 중심 기준)
 // gu: '전역'이면 그 지역 어디서나 해당 · season: 운영 시기가 한정된 곳만 · q: 지도 검색어(없으면 name)
 // nomap:true 면 지도 버튼을 숨김 · link:{t,u} 가 있으면 누리집 버튼을 보여줌
 const ALL=['baby','toddler','kid','big'];
@@ -878,7 +896,18 @@ const regionName=id=>(REGIONS.find(r=>r.id===id)||{}).name||'';
 // 여름 한정 장소는 6~9월에만 "지금 가능"으로 봐요
 const month=new Date().getMonth()+1;
 const inSeason=p=>!p.season||(p.season==='여름'&&month>=6&&month<=9);
-const byOrder=(a,b)=>(CATS[a.cat].order-CATS[b.cat].order)||(Number(inSeason(b))-Number(inSeason(a)));
+// ── 거리: 장소에 ll:[위도,경도] 가 있으면 그 값을, 없으면 구·군 중심 좌표를 써요(대략적).
+const GU_C={'중구':[35.1063,129.0324],'서구':[35.0977,129.0240],'동구':[35.1294,129.0454],'영도구':[35.0912,129.0680],'부산진구':[35.1629,129.0531],'동래구':[35.2049,129.0837],'남구':[35.1366,129.0843],'북구':[35.1972,128.9903],'해운대구':[35.1631,129.1639],'사하구':[35.1046,128.9748],'금정구':[35.2430,129.0922],'강서구':[35.2123,128.9800],'연제구':[35.1760,129.0794],'수영구':[35.1454,129.1131],'사상구':[35.1527,128.9910],'기장군':[35.2447,129.2222]};
+let me=null; // 내 위치(이 기기에서만 쓰고 저장하지 않아요)
+const rad=x=>x*Math.PI/180;
+const kmBetween=(a,b)=>{const dA=rad(b[0]-a[0]),dO=rad(b[1]-a[1]);const h=Math.sin(dA/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const dist=p=>{if(!me||p.region!=='busan')return null;const q=p.ll||GU_C[p.gu];return q?kmBetween(me,q):null};
+const guDist=g=>me&&GU_C[g]?kmBetween(me,GU_C[g]):null;
+const baseOrder=(a,b)=>(CATS[a.cat].order-CATS[b.cat].order)||(Number(inSeason(b))-Number(inSeason(a)));
+const byOrder=(a,b)=>{
+  if(me){const da=dist(a),db=dist(b);if(da!==db){if(da===null)return 1;if(db===null)return -1;return da-db}}
+  return baseOrder(a,b);
+};
 
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 function match(p){
@@ -910,7 +939,9 @@ function tagsHTML(p){
   const where=p.gu==='전역'?regionName(p.region)+' 어디서나':p.gu;
   const env=ENV_LABEL[p.env]?`<span class="tag">${ENV_LABEL[p.env]}</span>`:'';
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
-  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${env}${cost}${care}${season}`;
+  const d=dist(p);
+  const dt=d===null?'':`<span class="tag dist">내 위치에서 약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심 기준)'}</span>`;
+  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${env}${cost}${care}${season}`;
 }
 
 function actionsHTML(p){
@@ -937,9 +968,19 @@ function renderRegions(){
   $('#regionSel').innerHTML=REGIONS.map(r=>
     `<option value="${r.id}"${r.open?'':' disabled'}${sel.region===r.id?' selected':''}>${r.name}${r.open?'':' (준비 중)'}</option>`).join('');
 }
+// 구·군 선택을 빼고 나머지 조건만 적용했을 때 구·군별 장소 수
+function guCounts(){
+  const keep=sel.gu; sel.gu=[]; sel.qTip=false;
+  let rs=PLACES.filter(match); if(sel.q&&!rs.length){sel.qTip=true; rs=PLACES.filter(match);}
+  sel.gu=keep;
+  const c={}; rs.forEach(p=>{if(p.gu!=='전역'&&p.region===sel.region)c[p.gu]=(c[p.gu]||0)+1});
+  return c;
+}
 function renderDistricts(){
-  const gus=[...new Set(PLACES.filter(p=>p.region===sel.region&&p.gu!=='전역').map(p=>p.gu))].sort((a,b)=>a.localeCompare(b,'ko'));
-  $('#districts').innerHTML=`<button class="chip" data-gu="all" aria-pressed="${sel.gu.length===0}">전체</button>`+gus.map(g=>`<button class="chip" data-gu="${g}" aria-pressed="${sel.gu.includes(g)}">${g}</button>`).join('');
+  const cnt=guCounts();
+  const gus=[...new Set(PLACES.filter(p=>p.region===sel.region&&p.gu!=='전역').map(p=>p.gu))]
+    .sort((a,b)=>me?((guDist(a)??1e9)-(guDist(b)??1e9)):a.localeCompare(b,'ko'));
+  $('#districts').innerHTML=`<button class="chip" data-gu="all" aria-pressed="${sel.gu.length===0}">전체</button>`+gus.map(g=>`<button class="chip" data-gu="${g}" aria-pressed="${sel.gu.includes(g)}">${g} ${cnt[g]||0}</button>`).join('');
 }
 // 구·군 버튼은 "지역 세부 선택" 을 눌러야 펼쳐져요
 function renderGuToggle(){
@@ -951,6 +992,7 @@ function renderGuToggle(){
 }
 
 function render(){
+  renderDistricts(); if(mapOpen) drawMap();
   const r=results();
   count.textContent=`조건에 맞는 곳과 혜택 ${r.length}개`;
   const sres=$('#sres');
@@ -964,6 +1006,66 @@ function render(){
   list.innerHTML=items.length?items.map(cardHTML).join('')
     :`<li class="empty">${mode==='fav'?'아직 찜한 곳이 없어요. 카드의 ♡를 눌러 보세요.':'맞는 곳이 없어요. 조건을 하나 풀어 보세요.'}</li>`;
 }
+
+// ── 내 위치 · 지도
+let mapOpen=false, map=null, mapLayer=null;
+const locMsg=$('#locMsg');
+function setMe(pos){
+  me=[pos.coords.latitude,pos.coords.longitude];
+  const inBusan=me[0]>34.9&&me[0]<35.45&&me[1]>128.75&&me[1]<129.4;
+  const near=Object.keys(GU_C).sort((a,b)=>guDist(a)-guDist(b))[0];
+  $('#locBtn').setAttribute('aria-pressed','true');
+  if(mode==='none') mode='all';
+  guOpen=true; renderGuToggle(); pickBox.innerHTML='';
+  locMsg.textContent=inBusan
+    ?`가까운 순으로 정렬했어요. 가장 가까운 구·군: ${near}. 위치는 이 기기에서만 쓰고 저장하거나 보내지 않아요. 거리는 구·군 중심 기준이라 대략적이에요.`
+    :'부산 밖에서는 거리가 크게 나올 수 있어요. 위치는 이 기기에서만 쓰고 저장하지 않아요.';
+  render();
+}
+$('#locBtn').addEventListener('click',()=>{
+  if(me){me=null;$('#locBtn').setAttribute('aria-pressed','false');locMsg.textContent='';render();return}
+  if(!navigator.geolocation){locMsg.textContent='이 브라우저에서는 위치를 쓸 수 없어요. 지역 세부 선택을 이용해 주세요.';return}
+  locMsg.textContent='내 위치를 확인하는 중이에요…';
+  navigator.geolocation.getCurrentPosition(setMe,err=>{
+    locMsg.textContent=err&&err.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 지역 세부 선택을 이용해 주세요.':'위치를 가져오지 못했어요. 잠시 후 다시 해 보거나 지역 세부 선택을 이용해 주세요.';
+  },{timeout:10000,maximumAge:300000});
+});
+function loadLeaflet(cb){
+  if(window.L) return cb();
+  const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(l);
+  const j=document.createElement('script'); j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload=cb;
+  j.onerror=()=>{locMsg.textContent='지도를 불러오지 못했어요. 지역 세부 선택으로 찾아 주세요.';mapOpen=false;$('#mapWrap').hidden=true;$('#mapBtn').setAttribute('aria-pressed','false')};
+  document.head.appendChild(j);
+}
+function drawMap(){
+  if(!window.L) return;
+  if(!map){
+    map=L.map('map',{scrollWheelZoom:false}).setView([35.17,129.07],10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+    mapLayer=L.layerGroup().addTo(map);
+  }
+  mapLayer.clearLayers();
+  const cnt=guCounts();
+  Object.keys(GU_C).forEach(g=>{
+    const n=cnt[g]||0, on=sel.gu.includes(g);
+    const m=L.marker(GU_C[g],{keyboard:true,title:g+' '+n+'곳',icon:L.divIcon({className:'gubw',iconSize:[0,0],html:`<span class="gub${on?' on':''}${n?'':' zero'}">${g}<b>${n}</b></span>`})});
+    m.on('click',()=>{
+      sel.gu=sel.gu.includes(g)?sel.gu.filter(x=>x!==g):[...sel.gu,g];
+      if(mode==='none') mode='all'; pickBox.innerHTML=''; renderGuToggle(); render();
+    });
+    m.addTo(mapLayer);
+  });
+  results().filter(p=>p.ll&&p.gu!=='전역').forEach(p=>{
+    L.circleMarker(p.ll,{radius:6,color:'#1F2A44',weight:2,fillColor:'#FF8A7A',fillOpacity:.9}).bindPopup(`<b>${p.name}</b><br><a href="place/${p.id}.html">자세히 보기</a>`).addTo(mapLayer);
+  });
+  if(me) L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2F7BFF',fillOpacity:1}).bindTooltip('내 위치').addTo(mapLayer);
+}
+$('#mapBtn').addEventListener('click',()=>{
+  mapOpen=!mapOpen;
+  $('#mapBtn').setAttribute('aria-pressed',String(mapOpen));
+  $('#mapWrap').hidden=!mapOpen;
+  if(mapOpen) loadLeaflet(()=>{drawMap();map.invalidateSize()});
+});
 
 // 지역·구군
 $('#regionSel').addEventListener('change',e=>{
