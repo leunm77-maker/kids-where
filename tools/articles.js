@@ -180,4 +180,4 @@ module.exports = [
   ],
   note: '운영시간과 요금은 바뀔 수 있어요. 최신 정보는 각 장소 페이지의 안내와 누리집을 확인하세요.',
 },
-];
+].concat(require('./articles-info.js'));
