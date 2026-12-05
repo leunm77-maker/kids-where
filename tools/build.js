@@ -14,8 +14,8 @@ const html = fs.readFileSync(SRC, 'utf8');
 const scripts = html.match(/<script>[\s\S]*?<\/script>/g);
 const js = scripts[scripts.length - 1].replace(/^<script>|<\/script>$/g, '');
 const i = js.indexOf('const REGIONS='), j = js.indexOf('DALLAK.forEach'), k = js.indexOf('// ── 상태');
-const { REGIONS, CATS, ENV_LABEL, PLACES } =
-  new Function(js.slice(i, k) + ';return {REGIONS,CATS,ENV_LABEL,PLACES};')();
+const { REGIONS, CATS, ENV_LABEL, PLACES, RV_LABEL } =
+  new Function(js.slice(i, k) + ';return {REGIONS,CATS,ENV_LABEL,PLACES,RV_LABEL};')();
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const AGE = { baby: '0~2세', toddler: '3~5세', kid: '초등 저학년', big: '초등 고학년' };
@@ -104,8 +104,9 @@ PLACES.forEach(p => {
   const guLink = GU[p.gu] ? `<a href="../gu/${GU[p.gu]}.html">${esc(guLabel(p))}</a>` : esc(guLabel(p));
   const body = `<div class="crumb"><a href="../index.html">홈</a> › ${guLink} › ${esc(p.name)}</div>
 <h1>${p.em} ${esc(p.name)}</h1>
-${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">${esc(p.img.by)}</figcaption></figure>` : ''}
+${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">사진: ${esc(p.img.by)}</figcaption></figure>` : ''}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
+<p class="src">정보 출처: ${p.rv ? `공식 안내 정보 · ${RV_LABEL[p.rv]}` : '공식 안내 정보'}${p.img ? ` · 사진: ${esc(p.img.by)}` : ''}</p>
 <div class="box"><p>${esc(p.tip).replace(/\n/g, '<br>')}</p></div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}</div>
 <p><button class="btn" id="share" type="button" data-t="${esc(p.name)}">🔗 이 장소 공유하기</button></p>
@@ -266,6 +267,8 @@ write('about.html', layout({ rel: '', path: 'about.html', title: `소개 - ${SIT
 <p>공공형 키즈카페, 들락날락 어린이 공간, 도서관처럼 무료이거나 부담이 적은 공공시설과 육아 혜택을 먼저 보여드려요.</p>
 <h2>정보는 어디서 가져오나요?</h2>
 <p>부산시 ‘들락날락’ 자료, 각 시설의 공식 안내, 지도 앱에 올라온 정보, 이용자 제보를 바탕으로 정리해요. 수유실·기저귀 교환대 표시는 부산시 ‘들락날락 영유아 시설현황’(2025년 9월 기준)을 따라요.</p>
+<h2>정보 출처는 이렇게 표시해요</h2>
+<p>장소 정보는 <b>공식 안내 정보</b>(공식 홈페이지·기관 자료)를 기본으로 해요. 직접 다녀온 곳은 <b>직접 다녀온 후기</b>, 지인이나 다른 이용자가 전해 준 경험은 <b>이용자 방문 후기</b>로 구분해서 적어요. 직접 가 보지 않은 곳은 후기처럼 쓰지 않아요. 사진은 후기와 별개로, 장소 페이지에 출처(직접 촬영·지인 제공 등)를 표시해요.</p>
 <h2>꼭 알아두세요</h2>
 <p>운영시간, 요금, 휴관일, 예약 여부는 자주 바뀌어요. 가기 전에 시설의 공식 안내나 지도 앱에서 한 번 더 확인해 주세요. 틀린 내용은 <a href="contact.html">문의·정정 요청</a>으로 알려 주시면 확인해서 고칠게요.</p>` }));
 write('contact.html', layout({ rel: '', path: 'contact.html', title: `문의·정정 요청 - ${SITE}`,

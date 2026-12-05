@@ -4,6 +4,9 @@
 import sys,json,os,re
 from PIL import Image, ImageOps
 pid,src,by=sys.argv[1:4]
+by=by.replace('사진: ','').strip()
+ALLOWED=['직접 촬영','지인 제공','이용자 제공','업체 제공','공식 홈페이지']
+if by not in ALLOWED: sys.exit('출처는 %s 중 하나여야 해요'%' / '.join(ALLOWED))
 M='/mnt/user-data/outputs/index.html'
 im=ImageOps.exif_transpose(Image.open(src)).convert('RGB')
 im.thumbnail((900,900))

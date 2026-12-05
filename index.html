@@ -89,6 +89,7 @@ footer a{color:var(--muted)}
 .gub{transform:translate(-50%,-50%);display:inline-block;white-space:nowrap;background:#fff;color:#1F2A44;border:2px solid #1F2A44;border-radius:999px;padding:2px 9px;font:600 12px/1.5 var(--body);cursor:pointer;box-shadow:0 2px 0 rgba(31,42,68,.25)}
 .gub b{margin-left:4px}.gub.on{background:var(--chip-on);color:var(--chip-on-ink)}.gub.zero{opacity:.45}
 .tag.dist{background:#E1F0FF}
+.tag.src{background:#EDE8FF}
 @media (prefers-reduced-motion:reduce){.pick{animation:none}.go{transition:none}}
 </style>
 </head>
@@ -519,9 +520,9 @@ NC백화점 지하주차장에 3시간 무료로 주차할 수 있어요.`},
 산림교육전문가와 함께하는 숲 체험이 열리고, 만 3세~취학 전 유아 대상 정규반은 공고 후 사전 예약으로 진행돼요.
 모집 일정은 부산시 공지사항에서 확인하세요.
 미끄럼틀이나 그네 같은 놀이기구는 없고 나무 구조물과 모래놀이터 중심의 단출한 시설이에요.
-유아 전용이라 안전하게 놀 수 있지만, 아이가 금방 흥미를 잃을 수 있다는 방문 후기가 있어요.
+유아 전용이라 안전하게 놀 수 있어요.
 입구 쪽 철새공원에는 넓은 잔디밭이 있고 화장실과 개수대가 가까워요.
-주차장에서도 더 가까워서, 아이와 뛰어놀기엔 철새공원이 만족도가 높았다는 후기가 있어요.
+주차장에서도 더 가까워서 아이와 뛰어놀기 좋아요.
 비눗방울, 공, 씽씽카, 돗자리를 챙겨 가면 좋아요.
 하늘 위로 지나가는 비행기를 구경하는 것도 재미있어요.
 전화 051-209-2033.`},
@@ -1331,7 +1332,7 @@ DALLAK.forEach(([no,gu,name,nurse,diaper,note])=>{
 ,{id:'n-oncheoncheon-walk', region:'busan', gu:'연제구', cat:'nature', em:'🌸', name:'온천천 산책로', q:'연제구 온천천 산책로',
    age:['baby','toddler','kid','big'], env:'out', cost:0,
    tip:`연제구 연산동 일대 온천천변을 따라 걷는 하천 산책로예요. 봄에는 벚꽃이 피고 자연 경관을 볼 수 있어요. 평지라서 유모차로 산책하기 좋아요.
-■ 지인이 다녀온 후기
+■ 이용자 방문 후기
 생후 3개월 아기와 10월에 다녀왔대요. 길이 잘 되어 있어서 산책하기 좋았다고 해요.`}
 ,{id:'n-handeul', region:'busan', gu:'연제구', cat:'nature', em:'🛝', name:'한들공원', q:'연제구 한들공원',
    age:['toddler','kid'], env:'out', cost:0,
@@ -1357,9 +1358,9 @@ PLACES.forEach(p=>{if(p.cat==='public'&&p.name.includes('들락날락')&&p.cost=
 
 // 장소 사진 (직접 찍은 사진이나 공공누리 1유형처럼 쓸 수 있는 사진만 넣어요)
 const PHOTOS={
-  "b-kidcafe":{"src":"img/b-kidcafe.webp","by":"사진: 직접 촬영"},
+  "b-kidcafe":{"src":"img/b-kidcafe.webp","by":"직접 촬영"},
   "b-yeonje-care":{"src":"img/b-yeonje-care.webp","by":"직접 촬영"},
-  "n-oncheoncheon-walk":{"src":"img/n-oncheoncheon-walk.webp","by":"사진: 지인 제공"},
+  "n-oncheoncheon-walk":{"src":"img/n-oncheoncheon-walk.webp","by":"지인 제공"},
 };
 PLACES.forEach(p=>{if(PHOTOS[p.id])p.img=PHOTOS[p.id];});
 
@@ -1374,6 +1375,24 @@ const AGE_NOTES={
   'b-dallak-all':'영어 놀이 수업 만 4세~초등 2학년'
 };
 PLACES.forEach(p=>{const n=AGE_NOTES[p.id]||AGE_NOTES[p.name];if(n)p.ageNote=n;});
+
+// ── 출처 표기 기준 ──
+// 방문 후기(정보의 출처)는 셋 중 하나예요. rv 를 적지 않은 장소는 모두 '공식 안내 정보'예요.
+//   mine = 직접 다녀온 후기(운영자가 직접 방문하고 경험한 내용)
+//   user = 이용자 방문 후기(지인·다른 이용자가 다녀온 경험을 전달받은 내용)
+//   (없음) = 공식 안내 정보(공식 홈페이지·기관 자료를 바탕으로 작성)
+// 직접 방문하지 않은 장소는 후기처럼 보이는 문장을 쓰지 않아요.
+// 사진 출처(PHOTOS 의 by)는 후기와 별개이고, 다섯 가지 중 하나만 써요:
+//   직접 촬영 / 지인 제공 / 이용자 제공 / 업체 제공 / 공식 홈페이지
+// 지인·이용자의 이름이나 신상은 쓰지 않아요.
+const RV_LABEL={mine:'직접 다녀온 후기',user:'이용자 방문 후기'};
+const REVIEW_TYPE={
+  'b-kidcafe':'mine',
+  'p-alicepapa':'mine',
+  'b-yeonje-care':'mine',
+  'n-oncheoncheon-walk':'user'
+};
+PLACES.forEach(p=>{if(REVIEW_TYPE[p.id])p.rv=REVIEW_TYPE[p.id];});
 
 // ── 상태 ────────────────────────────────────────────────────────
 // cond: 완전 무료(free) · 실내(in) · 야외(out), 여러 개 선택
@@ -1443,7 +1462,7 @@ function tagsHTML(p){
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
   const d=dist(p);
   const dt=d===null?'':`<span class="tag dist">내 위치에서 약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심 기준)'}</span>`;
-  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${ageLabel(p)?`<span class="tag">이용 연령 ${ageLabel(p)}</span>`:''}${p.ageNote?`<span class="tag kid">연령 안내 ${p.ageNote}</span>`:''}${env}${cost}${care}${season}`;
+  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${ageLabel(p)?`<span class="tag">이용 연령 ${ageLabel(p)}</span>`:''}${p.rv?`<span class="tag src">${RV_LABEL[p.rv]}</span>`:''}${p.ageNote?`<span class="tag kid">연령 안내 ${p.ageNote}</span>`:''}${env}${cost}${care}${season}`;
 }
 
 function actionsHTML(p){
