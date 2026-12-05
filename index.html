@@ -119,11 +119,14 @@ footer a{color:var(--muted)}
     <fieldset><legend>아이 나이 <small style="font:400 .85rem var(--body);color:var(--muted)">(여러 명이면 모두 골라요)</small></legend>
       <div class="chips" data-key="age">
         <button class="chip" data-v="all">전체</button>
-        <button class="chip" data-v="baby">0~2세</button>
-        <button class="chip" data-v="toddler">3~5세</button>
-        <button class="chip" data-v="kid">초등 저학년</button>
+        <button class="chip" data-v="m12">0~12개월</button>
+        <button class="chip" data-v="m24">13~24개월</button>
+        <button class="chip" data-v="m36">25~36개월</button>
+        <button class="chip" data-v="y45">4~5세</button>
+        <button class="chip" data-v="y67">6~7세</button>
         <button class="chip" data-v="big">초등 고학년</button>
-      </div></fieldset>
+      </div>
+      <p class="locmsg" style="display:block">개월·나이별 이용 가능 여부는 0~2세, 3~5세 단위로 정리된 자료예요. 가기 전에 장소의 연령 제한을 확인해 주세요.</p></fieldset>
     <fieldset><legend>장소 유형</legend>
       <div class="chips" data-key="cat">
         <button class="chip" data-v="all">전체</button>
@@ -188,6 +191,8 @@ const ENV_LABEL={in:'실내', out:'야외', both:'실내·야외'};
 // gu: '전역'이면 그 지역 어디서나 해당 · season: 운영 시기가 한정된 곳만 · q: 지도 검색어(없으면 name)
 // nomap:true 면 지도 버튼을 숨김 · link:{t,u} 가 있으면 누리집 버튼을 보여줌
 const ALL=['baby','toddler','kid','big'];
+// 나이 칩 → 자료의 연령 구분(baby 0~2세 · toddler 3~5세 · kid 초등 저학년 · big 초등 고학년)
+const AGE_MAP={m12:'baby',m24:'baby',m36:'baby',y45:'toddler',y67:'kid',big:'big'};
 const PLACES=[
   // ─ 키즈카페 ─
   {id:'b-kidcafe', region:'busan', gu:'부산진구', cat:'cafe', em:'🧸', name:'당신처럼 애지중지 공공형 키즈카페', q:'당신처럼애지중지키즈카페',
@@ -901,6 +906,13 @@ const GU_C={'중구':[35.1063,129.0324],'서구':[35.0977,129.0240],'동구':[35
 let me=null; // 내 위치(이 기기에서만 쓰고 저장하지 않아요)
 const rad=x=>x*Math.PI/180;
 const kmBetween=(a,b)=>{const dA=rad(b[0]-a[0]),dO=rad(b[1]-a[1]);const h=Math.sin(dA/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+// 카드에 보여줄 이용 가능 연령(자료의 구분을 이어서 표시)
+function ageLabel(p){
+  const order=['baby','toddler','kid','big'], st={baby:'0세',toddler:'3세',kid:'초등 저학년',big:'초등 고학년'}, en={baby:'2세',toddler:'5세',kid:'초등 저학년',big:'초등 고학년'};
+  const k=order.filter(x=>p.age.includes(x)); if(k.length===4) return '전 연령'; if(!k.length) return '';
+  const runs=[]; k.forEach(x=>{const last=runs[runs.length-1]; if(last&&order.indexOf(x)===order.indexOf(last[1])+1) last[1]=x; else runs.push([x,x]);});
+  return runs.map(([a,b])=>a===b?(a==='baby'?'0~2세':a==='toddler'?'3~5세':st[a]):st[a]+'~'+en[b]).join(', ').replace(/(\d)세~(\d)세/g,'$1~$2세');
+}
 const dist=p=>{if(!me||p.region!=='busan')return null;const q=p.ll||GU_C[p.gu];return q?kmBetween(me,q):null};
 const guDist=g=>me&&GU_C[g]?kmBetween(me,GU_C[g]):null;
 const baseOrder=(a,b)=>(CATS[a.cat].order-CATS[b.cat].order)||(Number(inSeason(b))-Number(inSeason(a)));
@@ -915,7 +927,7 @@ function match(p){
   if(sel.q){const n=norm(sel.q);if(!norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label).includes(n) && !(sel.qTip&&norm(p.tip).includes(n))) return false;}
   if(sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
   if(sel.cat && p.cat!==sel.cat) return false;
-  if(sel.age.length && !sel.age.every(a=>p.age.includes(a))) return false;
+  if(sel.age.length && !sel.age.every(a=>p.age.includes(AGE_MAP[a]))) return false;
   if(sel.cond.includes('free') && p.cost!==0) return false;
   const wantIn=sel.cond.includes('in'), wantOut=sel.cond.includes('out');
   if(wantIn||wantOut){
@@ -941,7 +953,7 @@ function tagsHTML(p){
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
   const d=dist(p);
   const dt=d===null?'':`<span class="tag dist">내 위치에서 약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심 기준)'}</span>`;
-  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${env}${cost}${care}${season}`;
+  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${ageLabel(p)?`<span class="tag">이용 연령 ${ageLabel(p)}</span>`:''}${env}${cost}${care}${season}`;
 }
 
 function actionsHTML(p){
