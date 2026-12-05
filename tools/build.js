@@ -28,7 +28,7 @@ const costText = p => p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요�
 const envText = p => ENV_LABEL[p.env] || '해당 없음';
 const guLabel = p => p.gu === '전역' ? regionName(p.region) + ' 어디서나' : p.gu;
 const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent((p.region === 'busan' ? '' : regionName(p.region) + ' ') + (p.q || p.name));
-const short = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
+const short = (s, n) => { s = String(s).replace(/■ [^\n]*\n/g, '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
 const catOrder = Object.keys(CATS).sort((a, b) => CATS[a].order - CATS[b].order);
 
 const GTAG = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NBQ33BQW"></script>
@@ -106,7 +106,7 @@ PLACES.forEach(p => {
 <h1>${p.em} ${esc(p.name)}</h1>
 ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">${esc(p.img.by)}</figcaption></figure>` : ''}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
-<div class="box"><p>${esc(p.tip)}</p></div>
+<div class="box"><p>${esc(p.tip).replace(/\n/g, '<br>')}</p></div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}</div>
 <h2>한눈에 보기</h2><div class="box"><table>${rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 ${ARTICLES.filter(a => a.places.includes(p.id)).map(a => `<h2>관련 글</h2><ul class="plain"><li><a class="t" href="../guide/${a.slug}.html">${esc(a.title)}</a><p>${esc(a.desc)}</p></li></ul>`).join('')}
@@ -116,7 +116,7 @@ ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain
     rel: '../', path: `place/${p.id}.html`,
     canonical: isForest(p) ? 'guide/forest-kids.html' : undefined, noindex: isForest(p),
     title: `${p.name} | ${guLabel(p)} 아이랑 가기 정보 - ${SITE}`,
-    desc: short(`${p.name}(${guLabel(p)}) ${p.tip}`, 120),
+    desc: short(`${p.name}(${guLabel(p)}) ${p.tip.replace(/\n/g, ' ')}`, 120),
     body,
     ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE, item: BASE + '/' },

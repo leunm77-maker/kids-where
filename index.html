@@ -194,7 +194,25 @@ const PLACES=[
   // ─ 키즈카페 ─
   {id:'b-kidcafe', region:'busan', gu:'부산진구', cat:'cafe', em:'🧸', name:'당신처럼 애지중지 공공형 키즈카페', q:'당신처럼애지중지키즈카페',
    age:['baby','toddler'], env:'in', nurse:true, cost:0,
-   tip:'부산시민공원로 73, 부산시민공원 안에 있는 0~5세 전용 무료 실내놀이터예요. 화~일 09:30~17:30에 하루 4회 운영하고, 누리집 예약이나 현장 접수로 이용해요. 월요일과 법정공휴일은 쉬어요. 공원 주차장은 유료이고 주말에는 일찍 차요. 2026년 하반기에 남구 2호점을 열 계획이라고 보도됐으니, 열었는지는 부산시 누리집에서 확인하세요. 직접 다녀온 후기예요. 시민공원 지하주차장에 차를 대고 엘리베이터로 1층 공원 입구에 올라가면 방문자센터가 있고, 그 안에 수유실과 휴게실이 있어요. 주차 후 야외를 지나 약 5분 걸어야 해서 비 오는 날에는 비 맞지 않게 준비하세요. 숲을 테마로 꾸민 공간이고 사물함이 있어요. 놀이 공간 안쪽 복도에 화장실과 수유실이 있고, 키즈카페 안에서는 음식물을 먹을 수 없어요. 막 걷기 시작한 돌 전후 아기가 걷고, 기어오르고, 만져 보며 놀기에 좋았어요. 경사로가 있는 높은 놀이시설은 옆에서 지켜봐야 해요. 벽면의 불빛 버튼, 자동차와 기차 장난감, 부엌놀이 공간을 좋아했고, 입구의 숲 그림과 색연필에 빠져 20분쯤 놀기도 했어요. 두 시간이 금방 지나갔어요. 전화 051-808-6562.',
+   tip:`부산시민공원로 73, 부산시민공원 안에 있는 0~5세 전용 무료 실내놀이터예요.
+■ 이용 안내
+화~일 09:30~17:30, 하루 4회 운영해요.
+누리집 예약이나 현장 접수로 이용해요.
+월요일과 법정공휴일은 쉬어요.
+전화 051-808-6562.
+■ 가는 길과 주차
+공원 주차장은 유료이고 주말에는 일찍 차요.
+지하주차장에 차를 대고 엘리베이터로 1층 공원 입구에 올라가면 방문자센터가 있어요. 방문자센터 안에 수유실과 휴게실이 있어요.
+주차 후 야외를 지나 약 5분 걸어야 해서, 비 오는 날에는 비 맞지 않게 준비하세요.
+■ 시설
+숲을 테마로 꾸민 공간이고 사물함이 있어요.
+놀이 공간 안쪽 복도에 화장실과 수유실이 있어요.
+키즈카페 안에서는 음식물을 먹을 수 없어요.
+■ 직접 다녀온 후기
+막 걷기 시작한 돌 전후 아기가 걷고, 기어오르고, 만져 보며 놀기에 좋았어요. 경사로가 있는 높은 놀이시설은 옆에서 지켜봐야 해요.
+벽면의 불빛 버튼, 자동차와 기차 장난감, 부엌놀이 공간을 좋아했고, 입구의 숲 그림과 색연필에 빠져 20분쯤 놀기도 했어요. 두 시간이 금방 지나갔어요.
+■ 참고
+2026년 하반기에 남구 2호점을 열 계획이라고 보도됐으니, 열었는지는 부산시 누리집에서 확인하세요.`,
    link:{t:'예약 누리집',u:'https://bcsc.kr/kidscafe'}, review:'https://blog.naver.com/mimilog22/224444156726'},
   {id:'b-kkoma', region:'busan', gu:'북구', cat:'cafe', em:'🏠', name:'꼬마다락방 공공형 키즈카페', q:'꼬마다락방 구포시장길',
    age:['baby','toddler'], env:'in', nurse:true, cost:0,
@@ -976,7 +994,7 @@ function cardHTML(p){
   const f=favs.includes(p.id);
   return `<li class="card${inSeason(p)?'':' off'}">
     ${p.img?`<img class="th" src="${p.img.src}" alt="${p.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;em&quot; aria-hidden=&quot;true&quot;>${p.em}</span>'">`:`<span class="em" aria-hidden="true">${p.em}</span>`}
-    <div><h3>${p.name}</h3><p>${p.tip}</p></div>
+    <div><h3>${p.name}</h3><p>${p.tip.replace(/\n/g,'<br>')}</p></div>
     <button class="fav" data-fav="${p.id}" aria-pressed="${f}" aria-label="${p.name} 찜하기">${f?'♥':'♡'}</button>
     <div style="grid-column:2/4">
       <div class="tags">${tagsHTML(p)}</div>
@@ -1140,7 +1158,7 @@ $('#go').onclick=()=>{
   const pool=r.filter(x=>x.cat===pickedCat);
   const p=pool[Math.floor(Math.random()*pool.length)];
   pickBox.innerHTML=`<div class="pick">${p.img?`<img class="th" src="${p.img.src}" alt="${p.name}" onerror="this.remove()">`:''}<div class="big" aria-hidden="true">${p.em}</div>
-    <h2>${p.name}</h2><p class="where">${regionName(p.region)} ${p.gu}</p><p>${p.tip}</p>
+    <h2>${p.name}</h2><p class="where">${regionName(p.region)} ${p.gu}</p><p>${p.tip.replace(/\n/g,'<br>')}</p>
     <div class="tags">${tagsHTML(p)}</div>
     <div class="actions">${actionsHTML(p)}
     <button class="btn" id="again">다시 뽑기</button></div></div>`;
