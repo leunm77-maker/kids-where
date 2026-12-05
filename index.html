@@ -119,14 +119,11 @@ footer a{color:var(--muted)}
     <fieldset><legend>아이 나이 <small style="font:400 .85rem var(--body);color:var(--muted)">(여러 명이면 모두 골라요)</small></legend>
       <div class="chips" data-key="age">
         <button class="chip" data-v="all">전체</button>
-        <button class="chip" data-v="m12">0~12개월</button>
-        <button class="chip" data-v="m24">13~24개월</button>
-        <button class="chip" data-v="m36">25~36개월</button>
-        <button class="chip" data-v="y45">4~5세</button>
-        <button class="chip" data-v="y67">6~7세</button>
-        <button class="chip" data-v="big">초등 고학년</button>
+        <button class="chip" data-v="baby">영아 0~2세</button>
+        <button class="chip" data-v="toddler">유아 3~5세</button>
+        <button class="chip" data-v="elem">초등학생</button>
       </div>
-      <p class="locmsg" style="display:block">개월·나이별 이용 가능 여부는 0~2세, 3~5세 단위로 정리된 자료예요. 가기 전에 장소의 연령 제한을 확인해 주세요.</p></fieldset>
+      <p class="locmsg" style="display:block">세부 연령 제한(개월 수 등)은 장소 카드와 자세히 보기의 “연령 안내”에서 확인할 수 있어요.</p></fieldset>
     <fieldset><legend>장소 유형</legend>
       <div class="chips" data-key="cat">
         <button class="chip" data-v="all">전체</button>
@@ -192,7 +189,7 @@ const ENV_LABEL={in:'실내', out:'야외', both:'실내·야외'};
 // nomap:true 면 지도 버튼을 숨김 · link:{t,u} 가 있으면 누리집 버튼을 보여줌
 const ALL=['baby','toddler','kid','big'];
 // 나이 칩 → 자료의 연령 구분(baby 0~2세 · toddler 3~5세 · kid 초등 저학년 · big 초등 고학년)
-const AGE_MAP={m12:'baby',m24:'baby',m36:'baby',y45:'toddler',y67:'kid',big:'big'};
+const AGE_MAP={baby:['baby'],toddler:['toddler'],elem:['kid','big']};
 const PLACES=[
   // ─ 키즈카페 ─
   {id:'b-kidcafe', region:'busan', gu:'부산진구', cat:'cafe', em:'🧸', name:'당신처럼 애지중지 공공형 키즈카페', q:'당신처럼애지중지키즈카페',
@@ -885,6 +882,18 @@ const PHOTOS={
 };
 PLACES.forEach(p=>{if(PHOTOS[p.id])p.img=PHOTOS[p.id];});
 
+// 장소별 세부 연령 안내(확인된 곳만). 개월 수·제한 같은 구체적인 내용은 여기에 적어요.
+const AGE_NOTES={
+  'p-alicepapa':'12개월 미만 무료 · 24개월 미만 50% 할인(등본 확인)',
+  '연제구아이사랑뜰 들락날락':'3세~초등학생(2027년 기준 2025년생부터)',
+  'b-ocean':'어린이해양도서관 3~13세',
+  'n-unpeace':'3~7세 체험 활동, 8세 이상 전시·워크숍',
+  'b-stroller':'24개월 미만 유모차 무료 대여',
+  'b-science':'6세 이하 상설전시 무료, 영유아 새싹누리관',
+  'b-dallak-all':'영어 놀이 수업 만 4세~초등 2학년'
+};
+PLACES.forEach(p=>{const n=AGE_NOTES[p.id]||AGE_NOTES[p.name];if(n)p.ageNote=n;});
+
 // ── 상태 ────────────────────────────────────────────────────────
 // cond: 완전 무료(free) · 실내(in) · 야외(out), 여러 개 선택
 const sel={region:'busan',gu:[],cat:null,age:[],cond:[],q:''};
@@ -927,7 +936,7 @@ function match(p){
   if(sel.q){const n=norm(sel.q);if(!norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label).includes(n) && !(sel.qTip&&norm(p.tip).includes(n))) return false;}
   if(sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
   if(sel.cat && p.cat!==sel.cat) return false;
-  if(sel.age.length && !sel.age.every(a=>p.age.includes(AGE_MAP[a]))) return false;
+  if(sel.age.length && !sel.age.every(a=>AGE_MAP[a].some(k=>p.age.includes(k)))) return false;
   if(sel.cond.includes('free') && p.cost!==0) return false;
   const wantIn=sel.cond.includes('in'), wantOut=sel.cond.includes('out');
   if(wantIn||wantOut){
@@ -953,7 +962,7 @@ function tagsHTML(p){
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
   const d=dist(p);
   const dt=d===null?'':`<span class="tag dist">내 위치에서 약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심 기준)'}</span>`;
-  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${ageLabel(p)?`<span class="tag">이용 연령 ${ageLabel(p)}</span>`:''}${env}${cost}${care}${season}`;
+  return `<span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${where}</span>${dt}${ageLabel(p)?`<span class="tag">이용 연령 ${ageLabel(p)}</span>`:''}${p.ageNote?`<span class="tag kid">연령 안내 ${p.ageNote}</span>`:''}${env}${cost}${care}${season}`;
 }
 
 function actionsHTML(p){

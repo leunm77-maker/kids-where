@@ -94,6 +94,7 @@ PLACES.forEach(p => {
     ['지역', `${regionName(p.region)} ${p.gu === '전역' ? '(어디서나)' : p.gu}`],
     ['장소 유형', c.label],
     ['추천 연령', ageText(p)],
+    ...(p.ageNote ? [['연령 안내', p.ageNote]] : []),
     ['실내·야외', envText(p)],
     ['이용 비용', costText(p)],
   ];
