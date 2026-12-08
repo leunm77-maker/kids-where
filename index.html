@@ -109,7 +109,7 @@ footer a{color:var(--muted)}
         <button class="chip" id="mapBtn" type="button" aria-pressed="false" aria-controls="mapWrap">🗺️ 지도로 보기</button>
       </div>
       <p class="locmsg" id="locMsg" aria-live="polite"></p>
-      <div id="mapWrap" hidden><div id="map" role="region" aria-label="부산 구·군별 장소 지도"></div>
+      <div id="mapWrap" hidden><div id="map" role="region" aria-label="구·군별 장소 지도"></div>
         <p class="maphint">숫자는 지금 조건에 맞는 장소 수예요. 구·군을 누르면 그 지역만 보여요. 지도 위 위치는 구·군 중심 기준이라 대략적이에요.</p></div>
     </fieldset>
     <fieldset><legend>지역</legend>
@@ -158,7 +158,7 @@ footer a{color:var(--muted)}
     <p>운영시간, 요금, 휴관일, 예약 여부, 지원 대상은 자주 바뀌어요. 가기 전에 지도 앱이나 공식 누리집에서 꼭 확인하세요.</p>
     <p>“요금 문의”로 표시된 곳은 대상이나 서비스에 따라 요금이 달라, 직접 문의해야 하는 곳이에요.</p>
     <p>“오늘은 여기!” 버튼은 혜택·서비스를 뽑지 않고, 지금 철이 아닌 여름 한정 장소도 건너뛰어요.</p>
-    <p>수유실과 기저귀 교환대 정보는 부산시 제공 자료(2025년 9월 기준)이며, 현재 운영 여부와 위치는 방문 전 확인해 주세요.</p>
+    <p>수유실과 기저귀 교환대 정보는 부산시 제공 자료(2025년 9월 기준)이며, 현재 운영 여부와 위치는 방문 전 확인해 주세요. 경남 지역은 각 시설의 공식 안내를 바탕으로 정리했어요.</p>
   </footer>
 </div>
 
@@ -166,7 +166,7 @@ footer a{color:var(--muted)}
 // ── 지역: 새 지역을 열려면 open:true 로 바꾸고 PLACES 에 데이터를 추가하세요 ──
 const REGIONS=[
   {id:'busan', name:'부산', open:true},
-  {id:'gyeongnam', name:'경남 김해·양산', open:false},
+  {id:'gyeongnam', name:'경남 김해·양산', label:'경남', open:true},
   {id:'seoul', name:'서울', open:false},
   {id:'gyeonggi', name:'경기', open:false},
   {id:'daegu', name:'대구·경북', open:false},
@@ -1353,6 +1353,22 @@ DALLAK.forEach(([no,gu,name,nurse,diaper,note])=>{
 ,{id:'n-unpeace', region:'busan', gu:'남구', cat:'exp', em:'🕊️', name:'유엔평화기념관', q:'남구 홍곡로320번길 106',
    age:['toddler','kid','big'], env:'in', nurse:true, cost:0,
    tip:"남구 홍곡로320번길 106에 있어요. 입장료는 어린이 무료예요. 10:00~18:00에 열고 매주 월요일은 쉬어요(월요일이 공휴일과 겹치면 당일은 열고 다음 날 쉬어요). 평화와 역사를 다루는 전시와 체험 공간이 있고, 3~7세는 색칠하기와 모형 만들기 같은 활동으로 평화의 개념을 접해요. 8세 이상은 전시 자료와 강연·워크숍으로 더 깊이 볼 수 있어요. 관람은 1시간 30분~2시간 정도 걸려요. 수유실이 있어요."}
+
+,{id:'g-gimhae-museum', region:'gyeongnam', gu:'김해시', cat:'exp', em:'🏺', name:'국립김해박물관', q:'김해시 가야의길 190',
+   age:['toddler','kid','big'], env:'in', nurse:true, cost:0,
+   link:{t:'누리집',u:'http://gimhae.museum.go.kr'},
+   tip:"김해시 가야의길 190에 있는 국립박물관이에요. 전시실과 체험학습실, 영상체험실, 어린이박물관이 있어요. 입장료는 무료예요(특별 전시는 관람료가 있을 수 있어요).\n09:00~18:00에 열고 입장은 17:30까지예요. 매주 월요일(공휴일이면 다음 첫 평일), 1월 1일, 설·추석 당일은 쉬어요. 주차할 수 있고, 출입구에는 경사로, 건물 안에는 엘리베이터가 있어요. 수유실이 있고, 유모차는 상설전시장과 가야누리에서 빌릴 수 있어요. 전화 055-320-6800."}
+,{id:'g-gimhae-hangul', region:'gyeongnam', gu:'김해시', cat:'exp', em:'🔤', name:'김해한글박물관', q:'김해시 분성로 221',
+   age:['toddler','kid','big'], env:'in', cost:0,
+   link:{t:'공식 블로그',u:'https://blog.naver.com/gimhaehangeul2021'},
+   tip:"김해시 분성로 221에 있어요. 관람료는 무료예요. 09:00~18:00에 열고 입장은 17:30까지, 매주 월요일은 쉬어요. 경전철 수로왕릉역 1번 출구에서 212m 거리예요.\n남·녀 화장실이 구분되어 있고 주차를 할 수 있다고 안내돼 있어요. 수유실과 기저귀 교환대는 안내에서 확인하지 못했으니 방문 전에 문의해 주세요. 전화 080-380-1009."}
+,{id:'g-hwapocheon', region:'gyeongnam', gu:'김해시', cat:'exp', em:'🦢', name:'화포천습지과학관', q:'김해시 진영읍 진영로265번길 330',
+   age:['toddler','kid','big'], env:'in', nurse:true, cost:2,
+   tip:"김해시 진영읍 진영로265번길 330에 있는 습지 과학관이에요. 전시실과 생태교육실이 있고, 안내도에는 3층에 자연놀이터와 무인카페, 휴게공원이 있다고 나와요.\n09:30~17:30에 열고 입장은 17:00까지, 매주 월요일은 쉬어요. 자세한 운영시간은 누리집을 참고하세요. 1층에 수유실이 있어요. 프로그램은 예약 안내가 따로 올라와요. 입장료는 확인하지 못했으니 가기 전에 문의해 주세요. 전화 055-342-9834."}
+,{id:'g-gaya-themepark', region:'gyeongnam', gu:'김해시', cat:'exp', em:'🏯', name:'김해가야테마파크', q:'김해시 가야테마길 161',
+   age:['toddler','kid','big'], env:'out', cost:1,
+   link:{t:'누리집',u:'https://gtp.ghct.or.kr/'},
+   tip:"김해시 가야테마길 161에 있는 테마파크예요. 09:30~18:00에 열고 매표는 운영 종료 1시간 전까지, 매주 월요일은 쉬어요.\n입장권(2026년 12월 누리집 기준)은 어른 7,000원, 청소년 6,000원, 어린이·경로 5,000원이에요. 어린이는 36개월 이상~13세 이하예요. 36개월 미만 유아는 입장료가 면제돼요(증빙서류를 가져가세요, 단체 적용 제외). 김해시민은 신분증을 보여주면 할인돼요. 어드벤처·공연·체험은 요금이 따로 있고, 입장권만 사면 시설 이용료가 별도로 들어요. 전화 055-340-7900."}
 ].forEach(p=>PLACES.push(p));
 
 // 부산시 들락날락은 공공 어린이 공간이라 무료로 처리
@@ -1416,7 +1432,9 @@ const regionName=id=>(REGIONS.find(r=>r.id===id)||{}).name||'';
 const month=new Date().getMonth()+1;
 const inSeason=p=>!p.season||(p.season==='여름'&&month>=6&&month<=9);
 // ── 거리: 장소에 ll:[위도,경도] 가 있으면 그 값을, 없으면 구·군 중심 좌표를 써요(대략적).
-const GU_C={'중구':[35.1063,129.0324],'서구':[35.0977,129.0240],'동구':[35.1294,129.0454],'영도구':[35.0912,129.0680],'부산진구':[35.1629,129.0531],'동래구':[35.2049,129.0837],'남구':[35.1366,129.0843],'북구':[35.1972,128.9903],'해운대구':[35.1631,129.1639],'사하구':[35.1046,128.9748],'금정구':[35.2430,129.0922],'강서구':[35.2123,128.9800],'연제구':[35.1760,129.0794],'수영구':[35.1454,129.1131],'사상구':[35.1527,128.9910],'기장군':[35.2447,129.2222]};
+const GU_C={'중구':[35.1063,129.0324],'서구':[35.0977,129.0240],'동구':[35.1294,129.0454],'영도구':[35.0912,129.0680],'부산진구':[35.1629,129.0531],'동래구':[35.2049,129.0837],'남구':[35.1366,129.0843],'북구':[35.1972,128.9903],'해운대구':[35.1631,129.1639],'사하구':[35.1046,128.9748],'금정구':[35.2430,129.0922],'강서구':[35.2123,128.9800],'연제구':[35.1760,129.0794],'수영구':[35.1454,129.1131],'사상구':[35.1527,128.9910],'기장군':[35.2447,129.2222],'김해시':[35.2285,128.8811],'양산시':[35.3350,129.0372]};
+const GU_REGION={'김해시':'gyeongnam','양산시':'gyeongnam'};
+const guIn=g=>(GU_REGION[g]||'busan')===sel.region;
 let me=null; // 내 위치(이 기기에서만 쓰고 저장하지 않아요)
 const rad=x=>x*Math.PI/180;
 const kmBetween=(a,b)=>{const dA=rad(b[0]-a[0]),dO=rad(b[1]-a[1]);const h=Math.sin(dA/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -1427,7 +1445,7 @@ function ageLabel(p){
   const runs=[]; k.forEach(x=>{const last=runs[runs.length-1]; if(last&&order.indexOf(x)===order.indexOf(last[1])+1) last[1]=x; else runs.push([x,x]);});
   return runs.map(([a,b])=>a===b?(a==='baby'?'0~2세':a==='toddler'?'3~5세':st[a]):st[a]+'~'+en[b]).join(', ').replace(/(\d)세~(\d)세/g,'$1~$2세');
 }
-const dist=p=>{if(!me||p.region!=='busan')return null;const q=p.ll||GU_C[p.gu];return q?kmBetween(me,q):null};
+const dist=p=>{if(!me)return null;const q=p.ll||GU_C[p.gu];return q?kmBetween(me,q):null};
 const guDist=g=>me&&GU_C[g]?kmBetween(me,GU_C[g]):null;
 const baseOrder=(a,b)=>(CATS[a.cat].order-CATS[b.cat].order)||(Number(inSeason(b))-Number(inSeason(a)));
 const byOrder=(a,b)=>{
@@ -1534,12 +1552,12 @@ function render(){
 }
 
 // ── 내 위치 · 지도
-let mapOpen=false, map=null, mapLayer=null;
+let mapOpen=false, map=null, mapLayer=null, mapRegion=null;
 const locMsg=$('#locMsg');
 function setMe(pos){
   me=[pos.coords.latitude,pos.coords.longitude];
   const inBusan=me[0]>34.9&&me[0]<35.45&&me[1]>128.75&&me[1]<129.4;
-  const near=Object.keys(GU_C).sort((a,b)=>guDist(a)-guDist(b))[0];
+  const near=Object.keys(GU_C).filter(guIn).sort((a,b)=>guDist(a)-guDist(b))[0];
   $('#locBtn').setAttribute('aria-pressed','true');
   if(mode==='none') mode='all';
   guOpen=true; renderGuToggle(); pickBox.innerHTML='';
@@ -1571,8 +1589,9 @@ function drawMap(){
     mapLayer=L.layerGroup().addTo(map);
   }
   mapLayer.clearLayers();
+  if(mapRegion!==sel.region){mapRegion=sel.region; map.setView(sel.region==='busan'?[35.17,129.07]:[35.29,128.96],sel.region==='busan'?10:11)}
   const cnt=guCounts();
-  Object.keys(GU_C).forEach(g=>{
+  Object.keys(GU_C).filter(guIn).forEach(g=>{
     const n=cnt[g]||0, on=sel.gu.includes(g);
     const m=L.marker(GU_C[g],{keyboard:true,title:g+' '+n+'곳',icon:L.divIcon({className:'gubw',iconSize:[0,0],html:`<span class="gub${on?' on':''}${n?'':' zero'}">${g}<b>${n}</b></span>`})});
     m.on('click',()=>{
