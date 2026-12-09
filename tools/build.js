@@ -22,7 +22,7 @@ const AGE = { baby: '0~2세', toddler: '3~5세', kid: '초등 저학년', big: '
 const GU = { 강서구:'gangseo', 금정구:'geumjeong', 기장군:'gijang', 남구:'nam', 동구:'dong', 동래구:'dongnae',
   부산진구:'busanjin', 김해시:'gimhae', 양산시:'yangsan', 북구:'buk', 사상구:'sasang', 사하구:'saha', 서구:'seo', 수영구:'suyeong',
   연제구:'yeonje', 영도구:'yeongdo', 중구:'jung', 해운대구:'haeundae', 전역:'benefit' };
-const regionName = id => (REGIONS.find(r => r.id === id) || {}).name || '';
+const regionName = id => { const r = REGIONS.find(r => r.id === id) || {}; return r.label || r.name || ''; };
 const ageText = p => (!p.age || p.age.length >= 4) ? '전 연령' : p.age.map(a => AGE[a]).join(' · ');
 const costText = p => p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요금 문의';
 const envText = p => ENV_LABEL[p.env] || '해당 없음';
