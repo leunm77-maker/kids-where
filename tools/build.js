@@ -7,6 +7,8 @@ const SRC = process.argv[2], OUT = process.argv[3];
 const BASE = (process.env.BASE || 'https://leunm77-maker.github.io/kids-where').replace(/\/$/, '');
 const SITE = '아이랑 어디가지?';
 const ISSUES = 'https://github.com/leunm77-maker/kids-where/issues';
+// 전용 문의 메일을 만들면 여기에 주소를 넣으세요(예: 'hello@example.com'). 비어 있으면 GitHub 안내만 보여요.
+const CONTACT_EMAIL = '';
 const ARTICLES = require('./articles.js');
 const today = new Date().toISOString().slice(0, 10);
 
@@ -275,7 +277,10 @@ write('contact.html', layout({ rel: '', path: 'contact.html', title: `문의·�
   desc: '잘못된 정보 정정, 새 장소 제보, 서비스 문의를 받는 곳이에요.',
   body: `<h1>문의·정정 요청</h1>
 <p>잘못된 정보, 문을 닫은 장소, 새로 알려주고 싶은 장소, 서비스 문의는 아래에서 남겨 주세요.</p>
-<div class="actions"><a class="btn main" href="${ISSUES}" target="_blank" rel="noopener">GitHub 문의 남기기</a></div>
+${CONTACT_EMAIL ? `<div class="actions"><a class="btn main" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('[아이랑 어디가지?] 문의·정정 요청')}">메일로 문의하기</a></div>
+<p class="note">메일 주소: ${CONTACT_EMAIL}<br>장소 이름과 바뀐 내용을 함께 적어 주세요. 보내 주신 메일 주소는 답장 외에는 쓰지 않아요.</p>
+<p class="note">GitHub 계정이 있으시면 <a href="${ISSUES}" target="_blank" rel="noopener">GitHub 이슈</a>로도 남기실 수 있어요.</p>` : `<div class="actions"><a class="btn main" href="${ISSUES}" target="_blank" rel="noopener">GitHub 문의 남기기</a></div>
+<p class="note">GitHub 계정이 필요해요. 메일 문의 창구를 준비하고 있어요.</p>`}
 <p class="note">정정 요청에는 장소 이름과 바뀐 내용(운영시간, 휴관일 등)을 적어 주시면 빨리 확인할 수 있어요.</p>` }));
 write('privacy.html', layout({ rel: '', path: 'privacy.html', title: `개인정보처리방침 - ${SITE}`,
   desc: '아이랑 어디가지?의 개인정보 처리와 쿠키·광고 이용 방침이에요.',
