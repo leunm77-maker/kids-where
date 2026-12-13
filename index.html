@@ -1647,7 +1647,8 @@ function render(){
   if(key!==lastKey){lastKey=key; limit=PAGE}
   const moreLi=n=>n>limit?`<li class="morewrap"><button class="btn main" type="button" data-more="1">더 보기 (${Math.min(PAGE,n-limit)}곳 더, 남은 ${n-limit}곳)</button></li>`:'';
   const r=results();
-  count.textContent=`조건에 맞는 곳과 혜택 ${r.length}개`;
+  const nBen=r.filter(p=>p.gu==='전역').length, nPl=r.length-nBen;
+  count.textContent=nBen?`조건에 맞는 장소 ${nPl}곳 + 혜택 ${nBen}개`:`조건에 맞는 장소 ${nPl}곳`;
   const sres=$('#sres');
   if(sel.q){
     sres.innerHTML=r.length?r.slice(0,limit).map(cardHTML).join('')+moreLi(r.length):'<li class="empty">찾는 장소가 없어요. 다른 단어로 검색하거나 아래 조건을 풀어 보세요.</li>';
