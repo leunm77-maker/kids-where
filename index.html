@@ -64,6 +64,12 @@ ul.list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 .card .th{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;grid-row:span 2}.pick .th{float:right;width:84px;height:84px;object-fit:cover;border-radius:14px;margin:0 0 6px 10px}
 .card h3{font:400 1.2rem var(--head);margin:0}
 .card p{margin:0;color:var(--muted);font-size:.92rem}
+.card{cursor:pointer}.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover,.card h3 a:focus-visible{text-decoration:underline}
+.card p.sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{margin:6px 0 0}
+.sortbar{display:flex;align-items:center;gap:8px;margin:18px 0 0;font-size:.9rem;color:var(--muted)}.sortbar .select{width:auto;min-width:9rem}
+.morewrap{list-style:none;text-align:center;padding:6px 0 2px}.morewrap .btn{min-width:60%}
+.gub.c{padding:2px 7px;min-width:26px;text-align:center}.gub.c b{margin:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .tag{font-size:.8rem;padding:2px 10px;border-radius:999px;background:#E6F1EC}
 .tag.kid{background:#FFE3EA;font-weight:500}
@@ -111,7 +117,7 @@ footer a{color:var(--muted)}
       </div>
       <p class="locmsg" id="locMsg" aria-live="polite"></p>
       <div id="mapWrap" hidden><div id="map" role="region" aria-label="구·군별 장소 지도"></div>
-        <p class="maphint">숫자는 지금 조건에 맞는 장소 수예요. 구·군을 누르면 그 지역만 보여요. 지도 위 위치는 구·군 중심 기준이라 대략적이에요.</p></div>
+        <p class="maphint">숫자는 지금 조건에 맞는 장소 수예요. 구·군을 누르면 그 지역만 보여요. 겹치는 곳은 숫자만 보이니 확대하면 이름이 나와요. 휴대폰에서는 두 손가락으로 움직이고, PC에서는 지도를 한 번 누르면 휠로 확대돼요. 위치는 구·군 중심 기준이라 대략적이에요.</p></div>
     </fieldset>
     <fieldset><legend>지역</legend>
       <select class="select" id="regionSel" aria-label="지역"></select>
@@ -151,6 +157,8 @@ footer a{color:var(--muted)}
       <button class="btn" id="showFav">♥ 찜한 곳</button>
       <button class="btn" id="share" type="button">🔗 친구에게 공유</button>
     </div>
+    <div class="sortbar"><label for="sortSel">정렬</label>
+      <select class="select" id="sortSel"><option value="basic">추천순</option><option value="free">무료 먼저</option><option value="name">가나다순</option></select></div>
     <ul class="list" id="list"></ul>
   </main>
 
@@ -561,7 +569,7 @@ NC백화점 지하주차장에 3시간 무료로 주차할 수 있어요.`},
 건물에는 주차할 수 없고 부민동 노외공영주차장(유료)이 가장 가까워요.
 전화 051-253-5959.`},
   {id:'b-lulalala', region:'busan', gu:'강서구', cat:'cafe', em:'🧸', name:'룰루랄라 공공형 키즈카페', q:'룰루랄라 명지오션시티 공공형 키즈카페',
-   age:['baby','toddler','kid'], env:'in', cost:0,
+   age:['baby','toddler'], env:'in', cost:0,
    tip:`강서구 명지오션시티11로 101, 1층에 있는 부산형 키즈카페 명지점이에요. 이용료는 무료예요. 2026년 11월 10일부터 시범운영 중이에요.
 ■ 이용 안내
 미취학 아동(0개월 이상)과 보호자가 함께 이용하고, 보호자가 없으면 입장할 수 없어요. 초등학생은 들어갈 수 없어요.
@@ -913,7 +921,7 @@ Object.assign(DX,{
   "도모헌 어린이도서관":{age:["baby", "toddler", "kid"],q:"도모헌 들락날락 어린이도서관",tip:"수영구 황령산로7번길 60에 있어요(옛 부산시장 관사를 고친 곳, 2024년 9월 개관). 자연 놀이터를 지향하는 공간이에요. 1층에 스마트플레이룸과 놀이체험실, 2층에 도서관, 영어학습존, 프로그램실, 미디어실이 있어요. 수유실(아기쉼터)과 기저귀 교환대는 2층 성인 화장실 옆에 있어요. 화~일 10~18시에 운영하고 월요일과 공휴일은 쉬어요. 전화 051-888-8724."},
 });
 Object.assign(DX,{
-  "연제구아이사랑뜰":{cost:1,age:["toddler", "kid"],q:"연제구아이사랑뜰",tip:`연제구 안연로8번길 71에 있는 부산 최초 공공형 아동 실내놀이터예요.
+  "연제구아이사랑뜰":{cost:0,costFrom:["2027-01-01",1],costNote:"2027년 1월 1일부터 유료",age:["toddler", "kid"],q:"연제구아이사랑뜰",tip:`연제구 안연로8번길 71에 있는 부산 최초 공공형 아동 실내놀이터예요.
 이용요금은 2026년 12월까지는 무료이고, 2027년 1월 1일부터 개인 기준 연제구민 2,000원·타구 거주 3,000원(아동 1인, 현장결제)으로 바뀌어요(구 공고 기준). 2~5층을 자유롭게 이용해요.
 2층 쏙쏙놀이터(볼풀장·미끄럼틀), 2M층 독서공간(책 읽어주는 로봇 루카, 2026년 3월 신설), 3층 튼튼놀이터(터치테이블 30여 종·트램펄린), 4층 장난감도서관, 5층 디지털놀이터가 있어요.
 하루 3회차(09:30~11:30, 13:00~15:00, 15:30~17:30)이고 회차당 50명이에요.
@@ -1118,7 +1126,7 @@ DALLAK.forEach(([no,gu,name,nurse,diaper,note])=>{
     id:'d-'+String(no).padStart(3,'0'), region:'busan', gu, cat:'public',
     em:name.includes('도서관')?'📚':'🧸',
     name:name.includes('들락날락')?name:name+' 들락날락', q:(DX[name]&&DX[name].q)||DQ[name]||name,
-    age:(DX[name]&&DX[name].age)||['baby','toddler'], env:'in', cost:(DX[name]&&DX[name].cost!==undefined)?DX[name].cost:(name.includes('도서관')?0:2), nurse:!!nurse, diaper:!!diaper,
+    age:(DX[name]&&DX[name].age)||['baby','toddler'], env:'in', cost:(()=>{const d=DX[name]; if(d&&d.costFrom&&new Date()>=new Date(d.costFrom[0]+'T00:00:00+09:00')) return d.costFrom[1]; return (d&&d.cost!==undefined)?d.cost:(name.includes('도서관')?0:2)})(), costNote:(DX[name]&&DX[name].costNote&&!(DX[name].costFrom&&new Date()>=new Date(DX[name].costFrom[0]+'T00:00:00+09:00')))?DX[name].costNote:'', nurse:!!nurse, diaper:!!diaper,
     tip:(DX[name]&&DX[name].tip)||`부산시 들락날락 어린이 공간이 있는 곳이에요. ${note?note+' ':''}이용 시간은 가기 전에 확인하세요.`,
     link:(DX[name]&&DX[name].link)?{t:DX[name].link[0],u:DX[name].link[1]}:{t:'들락날락 누리집',u:'https://www.busan.go.kr/bschild/index.nm'}
   });
@@ -1526,6 +1534,10 @@ function ageLabel(p){
 const dist=p=>{if(!me)return null;const q=p.ll||GU_C[p.gu];return q?kmBetween(me,q):null};
 const guDist=g=>me&&GU_C[g]?kmBetween(me,GU_C[g]):null;
 const baseOrder=(a,b)=>(CATS[a.cat].order-CATS[b.cat].order)||(Number(inSeason(b))-Number(inSeason(a)));
+let sortKey='basic', limit=20, lastKey='';
+const PAGE=20;
+const costRank=p=>p.cost===0?0:p.cost===2?1:2;
+const bySort=(a,b)=>sortKey==='name'?a.name.localeCompare(b.name,'ko'):sortKey==='free'?((costRank(a)-costRank(b))||byOrder(a,b)):byOrder(a,b);
 const byOrder=(a,b)=>{
   if(me){const da=dist(a),db=dist(b);if(da!==db){if(da===null)return 1;if(db===null)return -1;return da-db}}
   return baseOrder(a,b);
@@ -1550,13 +1562,13 @@ function match(p){
 const results=()=>{
   sel.qTip=false; let r=PLACES.filter(match);
   if(sel.q&&!r.length){sel.qTip=true; r=PLACES.filter(match);}
-  return r.sort(byOrder);
+  return r.sort(bySort);
 };
 const mapUrl=p=>'https://map.naver.com/p/search/'+encodeURIComponent((p.region==='busan'?'':regionName(p.region)+' ')+(p.q||p.name));
 
 function tagsHTML(p){
   const c=CATS[p.cat];
-  const cost=p.cost===0?'<span class="tag free">무료</span>':p.cost===1?'<span class="tag">유료</span>':'<span class="tag">요금 문의</span>';
+  const cost=(p.cost===0?'<span class="tag free">무료</span>':p.cost===1?'<span class="tag">유료</span>':'<span class="tag">요금 문의</span>')+(p.costNote?`<span class="tag kid">${p.costNote}</span>`:'');
   const season=p.season?`<span class="tag season">${p.season} 한정${inSeason(p)?'':' · 지금은 쉬어요'}</span>`:'';
   const where=p.gu==='전역'?regionName(p.region)+' 어디서나':p.gu;
   const env=ENV_LABEL[p.env]?`<span class="tag">${ENV_LABEL[p.env]}</span>`:'';
@@ -1573,15 +1585,31 @@ function actionsHTML(p){
   return map+link+more;
 }
 
+function oneLine(p){
+  if(p.sum) return p.sum;
+  const t=p.tip.replace(/■ [^\n]*\n?/g,' ').replace(/\s+/g,' ').trim();
+  const m=t.match(/^.{12,}?[요다]\.(?=\s|$)/);
+  let o=m?m[0]:t;
+  if(o.length>70) o=o.slice(0,69).replace(/[ ,.]+\S*$/,'')+'…';
+  return o;
+}
+function cardTagsHTML(p){
+  const cost=(p.cost===0?'<span class="tag free">무료</span>':p.cost===1?'<span class="tag">유료</span>':'<span class="tag">요금 문의</span>')+(p.costNote?`<span class="tag kid">${p.costNote}</span>`:'');
+  const where=p.gu==='전역'?regionName(p.region)+' 어디서나':p.gu;
+  const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
+  const d=dist(p);
+  const dt=d===null?'':`<span class="tag dist">약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심)'}</span>`;
+  const season=p.season?`<span class="tag season">${p.season} 한정${inSeason(p)?'':' · 지금은 쉬어요'}</span>`:'';
+  return `<span class="tag gu">${where}</span>${ageLabel(p)?`<span class="tag">${ageLabel(p)}</span>`:''}${cost}${care}${p.rv?`<span class="tag src">${RV_LABEL[p.rv]}</span>`:''}${dt}${season}`;
+}
 function cardHTML(p){
   const f=favs.includes(p.id);
   return `<li class="card${inSeason(p)?'':' off'}">
     ${p.img?`<img class="th" src="${p.img.src}" alt="${p.name}" loading="lazy" onerror="this.outerHTML='<span class=&quot;em&quot; aria-hidden=&quot;true&quot;>${p.em}</span>'">`:`<span class="em" aria-hidden="true">${p.em}</span>`}
-    <div><h3>${p.name}</h3><p>${p.tip.replace(/\n/g,'<br>')}</p></div>
+    <div><h3><a href="place/${p.id}.html">${p.name}</a></h3><p class="sum">${oneLine(p)}</p></div>
     <button class="fav" data-fav="${p.id}" aria-pressed="${f}" aria-label="${p.name} 찜하기">${f?'♥':'♡'}</button>
     <div style="grid-column:2/4">
-      <div class="tags">${tagsHTML(p)}</div>
-      <div class="actions">${actionsHTML(p)}</div>
+      <div class="tags">${cardTagsHTML(p)}</div>
     </div></li>`;
 }
 
@@ -1615,17 +1643,20 @@ function renderGuToggle(){
 
 function render(){
   renderDistricts(); if(mapOpen) drawMap();
+  const key=JSON.stringify([sel.region,sel.gu,sel.cat,sel.age,sel.cond,sel.q,mode,sortKey,!!me]);
+  if(key!==lastKey){lastKey=key; limit=PAGE}
+  const moreLi=n=>n>limit?`<li class="morewrap"><button class="btn main" type="button" data-more="1">더 보기 (${Math.min(PAGE,n-limit)}곳 더, 남은 ${n-limit}곳)</button></li>`:'';
   const r=results();
   count.textContent=`조건에 맞는 곳과 혜택 ${r.length}개`;
   const sres=$('#sres');
   if(sel.q){
-    sres.innerHTML=r.length?r.map(cardHTML).join(''):'<li class="empty">찾는 장소가 없어요. 다른 단어로 검색하거나 아래 조건을 풀어 보세요.</li>';
+    sres.innerHTML=r.length?r.slice(0,limit).map(cardHTML).join('')+moreLi(r.length):'<li class="empty">찾는 장소가 없어요. 다른 단어로 검색하거나 아래 조건을 풀어 보세요.</li>';
     list.innerHTML=''; return;
   }
   sres.innerHTML='';
   if(mode==='none'){list.innerHTML='';return}
-  const items=mode==='all'?r:PLACES.filter(p=>favs.includes(p.id)).sort(byOrder);
-  list.innerHTML=items.length?items.map(cardHTML).join('')
+  const items=mode==='all'?r:PLACES.filter(p=>favs.includes(p.id)).sort(bySort);
+  list.innerHTML=items.length?items.slice(0,limit).map(cardHTML).join('')+moreLi(items.length)
     :`<li class="empty">${mode==='fav'?'아직 찜한 곳이 없어요. 카드의 ♡를 눌러 보세요.':'맞는 곳이 없어요. 조건을 하나 풀어 보세요.'}</li>`;
 }
 
@@ -1662,16 +1693,28 @@ function loadLeaflet(cb){
 function drawMap(){
   if(!window.L) return;
   if(!map){
-    map=L.map('map',{scrollWheelZoom:false}).setView([35.17,129.07],10);
+    map=L.map('map',{scrollWheelZoom:false,minZoom:9,maxBounds:[[34.4,127.7],[35.95,129.7]],maxBoundsViscosity:1,dragging:!L.Browser.mobile,tap:false}).setView([35.17,129.07],10);
+    map.on('click focus',()=>map.scrollWheelZoom.enable());
+    map.on('mouseout blur',()=>map.scrollWheelZoom.disable());
+    map.on('zoomend',()=>{if(mapOpen) drawMap()});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
     mapLayer=L.layerGroup().addTo(map);
   }
   mapLayer.clearLayers();
   if(mapRegion!==sel.region){mapRegion=sel.region; map.setView(sel.region==='busan'?[35.17,129.07]:[35.29,128.96],sel.region==='busan'?10:11)}
   const cnt=guCounts();
-  Object.keys(GU_C).filter(guIn).forEach(g=>{
+  const placed=[];
+  const gus=Object.keys(GU_C).filter(guIn).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
+  gus.forEach(g=>{
     const n=cnt[g]||0, on=sel.gu.includes(g);
-    const m=L.marker(GU_C[g],{keyboard:true,title:g+' '+n+'곳',icon:L.divIcon({className:'gubw',iconSize:[0,0],html:`<span class="gub${on?' on':''}${n?'':' zero'}">${g}<b>${n}</b></span>`})});
+    const pt=map.latLngToContainerPoint(GU_C[g]);
+    const w=g.length*13+String(n).length*8+30, h=26;
+    const rc=[pt.x-w/2,pt.y-h/2,pt.x+w/2,pt.y+h/2];
+    const hit=placed.some(q=>rc[0]<q[2]+2&&rc[2]>q[0]-2&&rc[1]<q[3]+2&&rc[3]>q[1]-2);
+    const compact=hit;
+    placed.push(compact?[pt.x-14,pt.y-13,pt.x+14,pt.y+13]:rc);
+    const m=L.marker(GU_C[g],{keyboard:true,title:g+' '+n+'곳',zIndexOffset:n,icon:L.divIcon({className:'gubw',iconSize:[0,0],html:compact?`<span class="gub c${on?' on':''}${n?'':' zero'}" aria-label="${g} ${n}곳"><b>${n}</b></span>`:`<span class="gub${on?' on':''}${n?'':' zero'}">${g}<b>${n}</b></span>`})});
+    if(compact) m.bindTooltip(g+' '+n+'곳',{direction:'top',offset:[0,-10]});
     m.on('click',()=>{
       sel.gu=sel.gu.includes(g)?sel.gu.filter(x=>x!==g):[...sel.gu,g];
       if(mode==='none') mode='all'; pickBox.innerHTML=''; renderGuToggle(); render();
@@ -1763,6 +1806,12 @@ $('#share').onclick=async()=>{
   setTimeout(()=>{b.textContent='🔗 친구에게 공유'},2500);
 };
 $('#showAll').onclick=()=>{mode='all';render()};
+$('#sortSel').addEventListener('change',e=>{sortKey=e.target.value;render()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-more]')){limit+=PAGE;render();return}
+  const c=e.target.closest('.card'); if(!c||e.target.closest('a,button')) return;
+  const a=c.querySelector('h3 a'); if(a) location.href=a.getAttribute('href');
+});
 $('#showFav').onclick=()=>{mode='fav';render()};
 list.addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]'); if(!b) return;
