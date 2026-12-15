@@ -1614,7 +1614,10 @@ const inSeason=p=>!p.season||(p.season==='여름'&&month>=6&&month<=9);
 // ── 거리: 장소에 ll:[위도,경도] 가 있으면 그 값을, 없으면 구·군 중심 좌표를 써요(대략적).
 const GU_C={'중구':[35.1063,129.0324],'서구':[35.0977,129.0240],'동구':[35.1294,129.0454],'영도구':[35.0912,129.0680],'부산진구':[35.1629,129.0531],'동래구':[35.2049,129.0837],'남구':[35.1366,129.0843],'북구':[35.1972,128.9903],'해운대구':[35.1631,129.1639],'사하구':[35.1046,128.9748],'금정구':[35.2430,129.0922],'강서구':[35.2123,128.9800],'연제구':[35.1760,129.0794],'수영구':[35.1454,129.1131],'사상구':[35.1527,128.9910],'기장군':[35.2447,129.2222],'김해시':[35.2285,128.8811],'양산시':[35.3350,129.0372],'창원시':[35.2280,128.6811],'경주시':[35.8562,129.2247],'울산 동구':[35.5049,129.4166],'울산 울주군':[35.5224,129.2427],'울산 중구':[35.5694,129.3320],'울산 남구':[35.5384,129.3300],'인천 영종구':[37.4900,126.4900],'인천 연수구':[37.4100,126.6783]};
 const GU_REGION={'김해시':'gyeongnam','양산시':'gyeongnam','창원시':'gyeongnam','경주시':'gyeongbuk','울산 동구':'ulsan','울산 울주군':'ulsan','울산 중구':'ulsan','울산 남구':'ulsan','인천 영종구':'incheon','인천 연수구':'incheon'};
-const guIn=g=>(GU_REGION[g]||'busan')===sel.region;
+const regionOfGu=g=>GU_REGION[g]||'busan';
+const guIn=g=>sel.region==='all'||(GU_REGION[g]||'busan')===sel.region;
+// 전체 보기에서는 지역 이름을 앞에 붙여 구분해요(부산 중구 / 울산 중구)
+const guLabel=(g,r)=>sel.region==='all'&&!g.startsWith(regionName(r))?regionName(r)+' '+g:g;
 let me=null; // 내 위치(이 기기에서만 쓰고 저장하지 않아요)
 const rad=x=>x*Math.PI/180;
 const kmBetween=(a,b)=>{const dA=rad(b[0]-a[0]),dO=rad(b[1]-a[1]);const h=Math.sin(dA/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -1639,7 +1642,7 @@ const byOrder=(a,b)=>{
 
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 function match(p){
-  if(p.region!==sel.region) return false;
+  if(sel.region!=='all'&&p.region!==sel.region) return false;
   if(sel.q){const n=norm(sel.q);if(!norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label).includes(n) && !(sel.qTip&&norm(p.tip).includes(n))) return false;}
   if(sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
   if(sel.cat && p.cat!==sel.cat) return false;
@@ -1664,7 +1667,7 @@ function tagsHTML(p){
   const c=CATS[p.cat];
   const cost=(p.cost===0?'<span class="tag free">무료</span>':p.cost===1?'<span class="tag">유료</span>':'<span class="tag">요금 문의</span>')+(p.costNote?`<span class="tag kid">${p.costNote}</span>`:'');
   const season=p.season?`<span class="tag season">${p.season} 한정${inSeason(p)?'':' · 지금은 쉬어요'}</span>`:'';
-  const where=p.gu==='전역'?regionName(p.region)+' 어디서나':p.gu;
+  const where=p.gu==='전역'?regionName(p.region)+' 어디서나':guLabel(p.gu,p.region);
   const env=ENV_LABEL[p.env]?`<span class="tag">${ENV_LABEL[p.env]}</span>`:'';
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
   const d=dist(p);
@@ -1689,7 +1692,7 @@ function oneLine(p){
 }
 function cardTagsHTML(p){
   const cost=(p.cost===0?'<span class="tag free">무료</span>':p.cost===1?'<span class="tag">유료</span>':'<span class="tag">요금 문의</span>')+(p.costNote?`<span class="tag kid">${p.costNote}</span>`:'');
-  const where=p.gu==='전역'?regionName(p.region)+' 어디서나':p.gu;
+  const where=p.gu==='전역'?regionName(p.region)+' 어디서나':guLabel(p.gu,p.region);
   const care=(p.nurse?'<span class="tag">수유실</span>':'')+(p.diaper?'<span class="tag">기저귀 교환대</span>':'');
   const d=dist(p);
   const dt=d===null?'':`<span class="tag dist">약 ${d<1?'1km 이내':Math.round(d)+'km'}${p.ll?'':' (구 중심)'}</span>`;
@@ -1709,22 +1712,24 @@ function cardHTML(p){
 
 // 지역은 선택 메뉴, 준비 중인 지역은 고를 수 없게 표시해요
 function renderRegions(){
-  $('#regionSel').innerHTML=REGIONS.map(r=>
-    `<option value="${r.id}"${r.open?'':' disabled'}${sel.region===r.id?' selected':''}>${r.name}${r.open?'':' (준비 중)'}</option>`).join('');
+  const n=id=>PLACES.filter(p=>p.region===id&&p.cat!=='benefit').length;
+  const opts=[{id:'all',name:'전체',open:true,total:PLACES.filter(p=>p.cat!=='benefit').length}].concat(REGIONS);
+  $('#regionSel').innerHTML=opts.map(r=>
+    `<option value="${r.id}"${r.open?'':' disabled'}${sel.region===r.id?' selected':''}>${r.name}${r.open?' ('+(r.total||n(r.id))+'곳)':' (준비 중)'}</option>`).join('');
 }
 // 구·군 선택을 빼고 나머지 조건만 적용했을 때 구·군별 장소 수
 function guCounts(){
   const keep=sel.gu; sel.gu=[]; sel.qTip=false;
   let rs=PLACES.filter(match); if(sel.q&&!rs.length){sel.qTip=true; rs=PLACES.filter(match);}
   sel.gu=keep;
-  const c={}; rs.forEach(p=>{if(p.gu!=='전역'&&p.region===sel.region)c[p.gu]=(c[p.gu]||0)+1});
+  const c={}; rs.forEach(p=>{if(p.gu!=='전역'&&(sel.region==='all'||p.region===sel.region))c[p.gu]=(c[p.gu]||0)+1});
   return c;
 }
 function renderDistricts(){
   const cnt=guCounts();
-  const gus=[...new Set(PLACES.filter(p=>p.region===sel.region&&p.gu!=='전역').map(p=>p.gu))]
+  const gus=[...new Set(PLACES.filter(p=>(sel.region==='all'||p.region===sel.region)&&p.gu!=='전역').map(p=>p.gu))]
     .sort((a,b)=>me?((guDist(a)??1e9)-(guDist(b)??1e9)):a.localeCompare(b,'ko'));
-  $('#districts').innerHTML=`<button class="chip" data-gu="all" aria-pressed="${sel.gu.length===0}">전체</button>`+gus.map(g=>`<button class="chip" data-gu="${g}" aria-pressed="${sel.gu.includes(g)}">${g} ${cnt[g]||0}</button>`).join('');
+  $('#districts').innerHTML=`<button class="chip" data-gu="all" aria-pressed="${sel.gu.length===0}">전체</button>`+gus.map(g=>`<button class="chip" data-gu="${g}" aria-pressed="${sel.gu.includes(g)}">${guLabel(g,regionOfGu(g))} ${cnt[g]||0}</button>`).join('');
 }
 // 구·군 버튼은 "지역 세부 선택" 을 눌러야 펼쳐져요
 function renderGuToggle(){
@@ -1796,7 +1801,7 @@ function drawMap(){
     mapLayer=L.layerGroup().addTo(map);
   }
   mapLayer.clearLayers();
-  if(mapRegion!==sel.region){mapRegion=sel.region; map.setMaxBounds(null); map.setView(sel.region==='busan'?[35.17,129.07]:sel.region==='gyeongbuk'?[35.85,129.22]:sel.region==='ulsan'?[35.54,129.31]:sel.region==='incheon'?[37.47,126.45]:[35.29,128.96],sel.region==='busan'?10:11); map.setMaxBounds(sel.region==='incheon'?[[36.9,125.7],[37.9,127.3]]:[[34.4,127.7],[35.95,129.7]])}
+  if(mapRegion!==sel.region){mapRegion=sel.region; map.setMaxBounds(null); map.setMinZoom(sel.region==='all'?6:9); if(sel.region==='all'){map.setView([36.2,127.9],7); map.setMaxBounds([[33.9,125.0],[38.2,130.3]])} else {map.setView(sel.region==='busan'?[35.17,129.07]:sel.region==='gyeongbuk'?[35.85,129.22]:sel.region==='ulsan'?[35.54,129.31]:sel.region==='incheon'?[37.47,126.45]:[35.29,128.96],sel.region==='busan'?10:11); map.setMaxBounds(sel.region==='incheon'?[[36.9,125.7],[37.9,127.3]]:[[34.4,127.7],[35.95,129.7]])}}
   const cnt=guCounts();
   const placed=[];
   const gus=Object.keys(GU_C).filter(guIn).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
