@@ -1712,8 +1712,8 @@ function cardHTML(p){
 
 // 지역은 선택 메뉴, 준비 중인 지역은 고를 수 없게 표시해요
 function renderRegions(){
-  const n=id=>PLACES.filter(p=>p.region===id&&p.cat!=='benefit').length;
-  const opts=[{id:'all',name:'전체',open:true,total:PLACES.filter(p=>p.cat!=='benefit').length}].concat(REGIONS);
+  const n=id=>PLACES.filter(p=>p.region===id&&p.gu!=='전역').length;
+  const opts=[{id:'all',name:'전체',open:true,total:PLACES.filter(p=>p.gu!=='전역').length}].concat(REGIONS);
   $('#regionSel').innerHTML=opts.map(r=>
     `<option value="${r.id}"${r.open?'':' disabled'}${sel.region===r.id?' selected':''}>${r.name}${r.open?' ('+(r.total||n(r.id))+'곳)':' (준비 중)'}</option>`).join('');
 }
