@@ -93,7 +93,7 @@ PLACES.forEach(p => {
   const c = CATS[p.cat];
   const related = (byGu[p.gu] || []).filter(x => x.id !== p.id).slice(0, 6);
   const rows = [
-    ['지역', `${regionName(p.region)} ${p.gu === '전역' ? '(어디서나)' : p.gu}`],
+    ['지역', p.gu === '전역' ? `${regionName(p.region)} (어디서나)` : (p.gu.startsWith(regionName(p.region)) ? p.gu : `${regionName(p.region)} ${p.gu}`)],
     ['장소 유형', c.label],
     ['추천 연령', ageText(p)],
     ...(p.ageNote ? [['연령 안내', p.ageNote]] : []),
@@ -116,7 +116,7 @@ ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.
 <h2>한눈에 보기</h2><div class="box"><table>${rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
 ${ARTICLES.filter(a => a.places.includes(p.id)).map(a => `<h2>관련 글</h2><ul class="plain"><li><a class="t" href="../guide/${a.slug}.html">${esc(a.title)}</a><p>${esc(a.desc)}</p></li></ul>`).join('')}
 ${related.length ? `<h2>${esc(guLabel(p))}의 다른 장소</h2><ul class="plain">${related.map(x => `<li><a class="t" href="${x.id}.html">${x.em} ${esc(x.name)}</a><p>${esc(short(x.tip, 70))}</p></li>`).join('')}</ul>` : ''}
-<p class="note">이 정보는 시설 공식 안내와 지도 앱, 부산시 자료 등을 바탕으로 정리했어요. 바뀐 내용은 <a href="../contact.html">문의·정정 요청</a>으로 알려 주세요.</p>`;
+<p class="note">이 정보는 시설 공식 안내와 지도 앱, 지자체 자료 등을 바탕으로 정리했어요. 바뀐 내용은 <a href="../contact.html">문의·정정 요청</a>으로 알려 주세요.</p>`;
   write(`place/${p.id}.html`, layout({
     rel: '../', path: `place/${p.id}.html`,
     canonical: isForest(p) ? 'guide/forest-kids.html' : undefined, noindex: isForest(p),
@@ -152,7 +152,7 @@ ${catOrder.map(cat => { const a = arr.filter(x => x.cat === cat); return a.lengt
 const guLinks = Object.keys(GU).filter(g => byGu[g]).map(g => `<a href="gu/${GU[g]}.html">${g === '전역' ? '어디서나' : g}</a>`).join(' · ');
 write('list.html', layout({ rel: '', path: 'list.html',
   title: `아이랑 갈만한 곳 전체 ${PLACES.length}곳 - ${SITE}`,
-  desc: `부산·경남에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
+  desc: `부산·경남·울산·경주·인천에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
   body: `<h1>아이랑 갈만한 곳 전체 ${PLACES.length}곳</h1><p>구·군별로 보기: ${guLinks}</p>
 ${catOrder.map(cat => { const a = PLACES.filter(x => x.cat === cat); return a.length ? `<h2>${CATS[cat].label} (${a.length})</h2>${listItems(a).replace(/@R@/g, '')}` : ''; }).join('')}` }));
 urls.push({ loc: 'list.html', pri: '0.9' });
@@ -268,7 +268,7 @@ write('about.html', layout({ rel: '', path: 'about.html', title: `소개 - ${SIT
 <h2>이런 점을 중요하게 생각해요</h2>
 <p>공공형 키즈카페, 들락날락 어린이 공간, 도서관처럼 무료이거나 부담이 적은 공공시설과 육아 혜택을 먼저 보여드려요.</p>
 <h2>정보는 어디서 가져오나요?</h2>
-<p>부산시 ‘들락날락’ 자료, 각 시설의 공식 안내, 지도 앱에 올라온 정보, 이용자 제보를 바탕으로 정리해요. 수유실·기저귀 교환대 표시는 부산시 ‘들락날락 영유아 시설현황’(2025년 9월 기준)을 따라요.</p>
+<p>부산시 ‘들락날락’ 자료, 각 시설의 공식 안내, 지도 앱에 올라온 정보, 이용자 제보를 바탕으로 정리해요. 부산의 수유실·기저귀 교환대 표시는 부산시 ‘들락날락 영유아 시설현황’(2025년 9월 기준)을 따르고, 그 밖의 지역은 각 시설의 공식 안내나 직접 확인한 내용만 표시해요.</p>
 <h2>정보 출처는 이렇게 표시해요</h2>
 <p>장소 정보는 <b>공식 안내 정보</b>(공식 홈페이지·기관 자료)를 기본으로 해요. 직접 다녀온 곳은 <b>직접 다녀온 후기</b>, 지인이나 다른 이용자가 전해 준 경험은 <b>이용자 방문 후기</b>로 구분해서 적어요. 직접 가 보지 않은 곳은 후기처럼 쓰지 않아요. 사진은 후기와 별개로, 장소 페이지에 출처(직접 촬영·지인 제공 등)를 표시해요.</p>
 <h2>꼭 알아두세요</h2>
