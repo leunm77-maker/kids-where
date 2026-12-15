@@ -909,7 +909,9 @@ Object.assign(DX,{
 ■ 공간 구성
 스텝가든은 그림책·만화책·이야기책 4,300여 권을 둘러보는 도서 공간이고 빌려 갈 수는 없어요. 그 밖에 전자도서 학습실(AI 로봇·아이잉티비·AR 도서), 메타도어(화상 통화와 모션 게임), 프로그램실, 놀이학습실(씽크테이블·레고·퍼즐), 나눔체험관, 스마트그라운드, VR 체험실, 영어놀이실이 있어요. 스마트그라운드와 VR 게임은 만 3세 이상, VR 장애체험은 만 8세 이상이에요.
 ■ 알아 두세요
-안내문에 따르면 기관 사정에 따라 운영이 달라질 수 있어요. 가기 전에 홈페이지에서 예약 현황을 확인하세요. 수유실과 기저귀 교환대는 확인하지 못했어요.`},
+안내문에 따르면 기관 사정에 따라 운영이 달라질 수 있어요. 가기 전에 홈페이지에서 예약 현황을 확인하세요. 수유실과 기저귀 교환대는 확인하지 못했어요.
+■ 이용자 방문 후기
+키티님이 다녀온 방문 후기 글이 있어요. 작성자 허락을 받아 내용은 옮기지 않고 링크로만 연결해요. 자세한 이야기는 원문에서 확인해 주세요.`,rv:'user',reviewBy:{n:'키티',u:'https://m.blog.naver.com/kitty_951/224517171372',linkOnly:true}},
   "온빛 어린이작은도서관":{q:"온빛어린이작은도서관",tip:"동래구 아시아드대로231번길 21(온천동)에 있어요. 옛 온천3동행정복지센터 유휴공간을 고쳐 만든 작은도서관이에요. 화~금 09~18시, 토·일 09~17시에 운영하고 매주 월요일과 공휴일은 쉬어요. 전화 051-550-6928."},
 });
 Object.assign(DX,{
@@ -1138,7 +1140,8 @@ DALLAK.forEach(([no,gu,name,nurse,diaper,note])=>{
     name:name.includes('들락날락')?name:name+' 들락날락', q:(DX[name]&&DX[name].q)||DQ[name]||name,
     age:(DX[name]&&DX[name].age)||['baby','toddler'], env:'in', cost:(()=>{const d=DX[name]; if(d&&d.costFrom&&new Date()>=new Date(d.costFrom[0]+'T00:00:00+09:00')) return d.costFrom[1]; return (d&&d.cost!==undefined)?d.cost:(name.includes('도서관')?0:2)})(), costNote:(DX[name]&&DX[name].costNote&&!(DX[name].costFrom&&new Date()>=new Date(DX[name].costFrom[0]+'T00:00:00+09:00')))?DX[name].costNote:'', nurse:!!nurse, diaper:!!diaper,
     tip:(DX[name]&&DX[name].tip)||`부산시 들락날락 어린이 공간이 있는 곳이에요. ${note?note+' ':''}이용 시간은 가기 전에 확인하세요.`,
-    link:(DX[name]&&DX[name].link)?{t:DX[name].link[0],u:DX[name].link[1]}:{t:'들락날락 누리집',u:'https://www.busan.go.kr/bschild/index.nm'}
+    link:(DX[name]&&DX[name].link)?{t:DX[name].link[0],u:DX[name].link[1]}:{t:'들락날락 누리집',u:'https://www.busan.go.kr/bschild/index.nm'},
+    ...((DX[name]&&DX[name].rv)?{rv:DX[name].rv,reviewBy:DX[name].reviewBy}:{})
   });
 });
 
