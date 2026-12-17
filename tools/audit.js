@@ -14,6 +14,7 @@ for(const p of PLACES){
   if(![0,1,2].includes(p.cost))out.push('cost '+p.id);
   if(!p.gu)out.push('gu '+p.id);
   if(!p.tip||p.tip.length<20)out.push('tip 짧음 '+p.id);
+  if(p.chk&&!/^20\d\d-(0[1-9]|1[0-2])$/.test(p.chk))out.push('chk 형식 '+p.id);
   if(p.rv&&!RV_LABEL[p.rv])out.push('rv 값 오류 '+p.id);
   if(p.img&&!PHOTO_BY.includes(p.img.by))out.push('사진 출처 표기 오류 '+p.id+': '+p.img.by);
   // 공식 안내 정보만인 장소에는 후기처럼 보이는 문구를 쓰지 않아요
