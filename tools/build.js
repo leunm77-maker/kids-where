@@ -8,7 +8,7 @@ const BASE = (process.env.BASE || 'https://leunm77-maker.github.io/kids-where').
 const SITE = '아이랑 어디가지?';
 const ISSUES = 'https://github.com/leunm77-maker/kids-where/issues';
 // 전용 문의 메일을 만들면 여기에 주소를 넣으세요(예: 'hello@example.com'). 비어 있으면 GitHub 안내만 보여요.
-const CONTACT_EMAIL = '';
+const CONTACT_EMAIL = 'kidwhere@naver.com';
 const ARTICLES = require('./articles.js');
 const today = new Date().toISOString().slice(0, 10);
 
@@ -290,7 +290,7 @@ write('privacy.html', layout({ rel: '', path: 'privacy.html', title: `개인정�
 <h2>3. 접속 기록과 방문 통계</h2><p>방문 통계를 위해 구글 애널리틱스(Google Tag)를 사용해요. 쿠키 등으로 방문 페이지, 이용 기기 같은 익명화된 통계 정보를 수집하고, 개인을 식별하는 정보는 수집하지 않아요. 브라우저에서 쿠키를 차단하거나 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">구글 애널리틱스 차단 부가기능</a>을 설치해 수집을 막을 수 있어요. </p><p>이 사이트는 GitHub Pages로 제공돼요. 접속 기록(IP 주소, 브라우저 정보 등)은 호스팅 제공자의 정책에 따라 처리될 수 있어요.</p>
 <h2>4. 광고와 쿠키</h2><p>이 사이트는 구글 애드센스 같은 제3자 광고를 게재할 수 있어요. 광고가 게재되면 구글을 포함한 제3자 광고 사업자가 이용자의 이전 방문 기록을 바탕으로 광고를 보여주기 위해 쿠키를 사용할 수 있어요. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있어요.</p>
 <h2>5. 외부 링크</h2><p>지도(네이버 지도)나 시설 누리집으로 연결되는 링크가 있어요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
-<h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>를 이용해 주세요.</p>` }));
+<h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>${CONTACT_EMAIL ? ' 또는 메일(' + CONTACT_EMAIL + ')' : ''}로 보내 주세요.</p>` }));
 ['about.html', 'privacy.html', 'contact.html'].forEach(f => urls.push({ loc: f, pri: '0.4' }));
 
 write('404.html', layout({ rel: '/', path: '404.html', title: `페이지를 찾을 수 없어요 - ${SITE}`, desc: '찾으시는 페이지가 없어요.',
