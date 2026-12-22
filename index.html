@@ -2068,9 +2068,9 @@ const byOrder=(a,b)=>{
 
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 function match(p){
-  if(sel.region!=='all'&&p.region!==sel.region) return false;
+  if(!sel.q&&sel.region!=='all'&&p.region!==sel.region) return false;
   if(sel.q){const n=norm(sel.q);if(!norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label).includes(n) && !(sel.qTip&&norm(p.tip).includes(n))) return false;}
-  if(sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
+  if(!sel.q && sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
   if(sel.cat && p.cat!==sel.cat) return false;
   if(sel.age.length && !sel.age.every(a=>AGE_MAP[a].some(k=>p.age.includes(k)))) return false;
   if(sel.cond.includes('free') && p.cost!==0) return false;
@@ -2083,14 +2083,8 @@ function match(p){
   return true;
 }
 const results=()=>{
-  sel.qTip=false; sel.qWide=false; let r=PLACES.filter(match);
+  sel.qTip=false; let r=PLACES.filter(match);
   if(sel.q&&!r.length){sel.qTip=true; r=PLACES.filter(match);}
-  // 선택한 지역에 없으면 전체 지역에서 찾아 줘요
-  if(sel.q&&!r.length&&(sel.region!=='all'||sel.gu.length)){
-    const kr=sel.region,kg=sel.gu; sel.region='all'; sel.gu=[]; sel.qTip=false;
-    r=PLACES.filter(match); if(!r.length){sel.qTip=true; r=PLACES.filter(match);}
-    sel.region=kr; sel.gu=kg; if(r.length) sel.qWide=true;
-  }
   return r.sort(bySort);
 };
 const mapUrl=p=>'https://map.naver.com/p/search/'+encodeURIComponent((p.region==='busan'?'':regionName(p.region)+' ')+(p.q||p.name));
@@ -2182,7 +2176,7 @@ function render(){
   count.textContent=nBen?`조건에 맞는 장소 ${nPl}곳 + 혜택 ${nBen}개`:`조건에 맞는 장소 ${nPl}곳`;
   const sres=$('#sres');
   if(sel.q){
-    sres.innerHTML=r.length?(sel.qWide?'<li class="empty">선택한 지역에는 없어서 전체 지역에서 찾았어요.</li>':'')+r.slice(0,limit).map(cardHTML).join('')+moreLi(r.length):'<li class="empty">찾는 장소가 없어요. 다른 단어로 검색하거나 아래 조건을 풀어 보세요.</li>';
+    sres.innerHTML=r.length?((sel.region!=='all'||sel.gu.length)?'<li class="empty">검색은 전체 지역에서 찾아요.</li>':'')+r.slice(0,limit).map(cardHTML).join('')+moreLi(r.length):'<li class="empty">찾는 장소가 없어요. 다른 단어로 검색하거나 아래 조건을 풀어 보세요.</li>';
     list.innerHTML=''; return;
   }
   sres.innerHTML='';
