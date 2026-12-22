@@ -29,7 +29,14 @@ const ageText = p => (!p.age || p.age.length >= 4) ? '전 연령' : p.age.map(a 
 const costText = p => (p.cost === 0 ? '무료' : p.cost === 1 ? '유료' : '요금 문의') + (p.costNote ? ' (' + p.costNote + ')' : '');
 const envText = p => ENV_LABEL[p.env] || '해당 없음';
 const guLabel = p => p.gu === '전역' ? regionName(p.region) + ' 어디서나' : p.gu;
-const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent((p.region === 'busan' ? '' : regionName(p.region) + ' ') + (p.q || p.name));
+const mapUrl = p =>{
+  // 지역명이 이미 들어 있으면 또 붙이지 않고, 괄호 설명과 층·호수는 빼서 검색이 잘 되게 해요
+  let q=String(p.q||p.name).replace(/\([^)]*\)/g,' ').replace(/[,\s]+(?:\d+동\s*)?\d+(?:층|호)(?![점선관]).*$/,'').replace(/\s+/g,' ').trim()||p.name;
+  if(p.region==='busan'&&/^[가-힣]+(구|군)\s/.test(q)) q='부산 '+q;
+  const r=p.region==='busan'?'':regionName(p.region);
+  if(r&&!/^(경남|경북|울산|인천|부산|서울|경기|대구|광주|대전|세종|강원|충북|충남|전북|전남|제주)/.test(q)&&!q.startsWith(r)) q=r+' '+q;
+  return 'https://map.naver.com/p/search/'+encodeURIComponent(q);
+};
 // 설명 글: "■ 소제목"은 굵은 소제목, "· 항목"은 목록, 나머지는 문단으로 보여 줘요
 const tipHTML = t => {
   const out = []; let ul = []; let inSec = false;
