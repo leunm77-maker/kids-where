@@ -44,6 +44,21 @@ const tipHTML = t => {
   });
   flush(); return out.join('');
 };
+// 한눈에 보기 카드: p.glance = [[이모지, 제목, 큰 글씨, 작은 글씨(선택), [꼬리표(선택)]], ...]
+const glanceHTML = p => {
+  const rows = (p.glance || []).map(r => ({ e: r[0], l: r[1], m: r[2], s: r[3] || '', t: r[4] || [] }));
+  if (p.glance && (p.nurse || p.diaper)) {
+    const t = [[p.nurse ? '수유실 있음' : '수유실 미확인', p.nurse], [p.diaper ? '기저귀 교환대 있음' : '기저귀 교환대 미확인', p.diaper]];
+    const at = rows.findIndex(r => r.l === '알아두세요');
+    rows.splice(at < 0 ? rows.length : at, 0, { e: '🍼', l: '아기 편의', m: '', s: '', t: t.map(x => [x[0], x[1] ? 'ok' : 'no']) });
+  }
+  if (!rows.length) return '';
+  return '<div class="glance"><div class="gh">한눈에 보기</div>' + rows.map(r =>
+    '<div class="gr"><span class="ge" aria-hidden="true">' + r.e + '</span><div><div class="gl">' + esc(r.l) + '</div>' +
+    (r.m ? '<div class="gm">' + esc(r.m) + '</div>' : '') + (r.s ? '<div class="gs">' + esc(r.s) + '</div>' : '') +
+    (r.t.length ? '<div class="gt">' + r.t.map(x => { const k = Array.isArray(x) ? x : [x, 'ok']; return '<span class="gc ' + k[1] + '">' + esc(k[0]) + '</span>'; }).join('') + '</div>' : '') +
+    '</div></div>').join('') + '</div>';
+};
 const short = (s, n) => { s = String(s).replace(/■ [^\n]*\n/g, '').replace(/^· /gm, '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
 const catOrder = Object.keys(CATS).sort((a, b) => CATS[a].order - CATS[b].order);
 
@@ -68,6 +83,13 @@ h1{font:400 clamp(1.7rem,6vw,2.3rem)/1.25 var(--head);margin:4px 0 12px}h2{font:
 .tag.kid{background:#FFE3EA}.tag.pub{background:#D3F0E2}.tag.nat{background:#E2F3C8}.tag.ben{background:#E9DEFF}.tag.exp{background:#FFE6D1}
 .tag.gu{background:#DCEBFF}.tag.free{background:#FFF0C2}
 .box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+/* 한눈에 보기 카드 */
+.glance{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px 4px;margin:0 0 14px}
+.glance .gh{font-size:.82rem;color:var(--muted);margin:0 0 4px}
+.glance .gr{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.glance .ge{font-size:1.15rem;line-height:1.5}
+.glance .gl{font-size:.8rem;color:var(--muted)}.glance .gm{font-size:1.02rem;font-weight:600;line-height:1.45}.glance .gs{font-size:.84rem;color:var(--muted);line-height:1.5}
+.glance .gt{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.glance .gc{font-size:.82rem;padding:2px 10px;border-radius:999px;background:#EEF1EF;color:#4a5a53}.glance .gc.ok{background:#D3F0E2;color:#1d5a3a}
 .box{font-size:.95rem}.box p.lead{margin:0 0 6px;line-height:1.6}
 .box h3.tp{font:600 .95rem var(--body);margin:18px 0 6px;padding:2px 0 2px 10px;border-left:4px solid var(--leaf);color:var(--ink)}.box h3.tp:first-child{margin-top:0}
 .box ul{margin:0 0 4px;padding-left:1.1em}.box li{margin:0 0 6px;line-height:1.6}.box li::marker{color:var(--leaf)}
@@ -126,7 +148,7 @@ PLACES.forEach(p => {
 ${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">사진: ${esc(p.img.by)}</figcaption></figure>` : ''}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
 <p class="src">정보 출처: ${p.rv ? `공식 안내 정보 · ${RV_LABEL[p.rv]}` : '공식 안내 정보'}${p.img ? ` · 사진: ${esc(p.img.by)}` : ''}${p.chk ? ` · 확인: ${p.chk.slice(0,4)}년 ${+p.chk.slice(5,7)}월` : ''}${p.reviewBy ? ` · 후기 출처: ${esc(p.reviewBy.n)}(네이버 블로그${p.reviewBy.d ? ', ' + esc(p.reviewBy.d) : ''}) · ${p.reviewBy.linkOnly ? '작성자 허락을 받고 링크로만 연결했어요' : '작성자 허락을 받고 요약했어요'}` : ''}</p>
-<div class="box">${tipHTML(p.tip)}</div>
+${glanceHTML(p)}<div class="box">${tipHTML(p.tip)}</div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}${p.reviewBy ? `<a class="btn" href="${esc(p.reviewBy.u)}" target="_blank" rel="noopener">${esc(p.reviewBy.n)} 후기 보기</a>` : ''}</div>
 <p><button class="btn" id="share" type="button" data-t="${esc(p.name)}">🔗 이 장소 공유하기</button></p>
 <script>document.getElementById('share').onclick=async function(){var b=this,u=location.href.split('#')[0]+(location.search?'&':'?')+'utm_source=share&utm_medium=button',d={title:b.dataset.t+' - 아이랑 어디가지?',url:u};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='✅ 링크를 복사했어요'}catch(e){b.textContent='주소창의 링크를 복사해 주세요'}setTimeout(function(){b.textContent='🔗 이 장소 공유하기'},2500)};</script>

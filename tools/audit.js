@@ -23,6 +23,10 @@ for(const p of PLACES){
   if(p.rv&&!p.tip.includes('■ '+RV_LABEL[p.rv]))out.push('후기 소제목 없음 '+p.id);
   // 지인·이용자의 신상은 쓰지 않아요
   if(/지인|이웃|언니|동생/.test(p.tip))out.push('신상 관련 표현 '+p.id);
+  if(p.glance){const gt=JSON.stringify(p.glance);
+    if(!Array.isArray(p.glance)||p.glance.some(r=>!Array.isArray(r)||r.length<3||r.slice(0,4).some(x=>typeof x!=='string')))out.push('glance 형식 '+p.id);
+    if(!p.rv&&/후기|다녀왔|다녀온|직접 가 ?봤|직접 방문/.test(gt))out.push('후기 문구(glance) '+p.id);
+    if(/지인|이웃|언니|동생/.test(gt))out.push('신상 관련 표현(glance) '+p.id);}
 }
 console.log('places',PLACES.length,'rv',PLACES.filter(p=>p.rv).length,'photos',PLACES.filter(p=>p.img).length,'문제',out.length);
 out.forEach(x=>console.log(' ',x));
