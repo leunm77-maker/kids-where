@@ -32,13 +32,15 @@ const guLabel = p => p.gu === '전역' ? regionName(p.region) + ' 어디서나' 
 const mapUrl = p => 'https://map.naver.com/p/search/' + encodeURIComponent((p.region === 'busan' ? '' : regionName(p.region) + ' ') + (p.q || p.name));
 // 설명 글: "■ 소제목"은 굵은 소제목, "· 항목"은 목록, 나머지는 문단으로 보여 줘요
 const tipHTML = t => {
-  const out = []; let ul = [];
+  const out = []; let ul = []; let inSec = false;
   const flush = () => { if (ul.length) { out.push('<ul>' + ul.join('') + '</ul>'); ul = []; } };
+  const sents = l => l.split(/(?<=[요다]\.)\s+/).map(x => x.trim()).filter(Boolean);
   String(t).split('\n').forEach(l => {
     if (!l.trim()) return;
-    if (l.startsWith('■ ')) { flush(); out.push('<h3 class="tp">' + esc(l.slice(2)) + '</h3>'); }
+    if (l.startsWith('■ ')) { flush(); inSec = true; out.push('<h3 class="tp">' + esc(l.slice(2)) + '</h3>'); }
     else if (l.startsWith('· ')) ul.push('<li>' + esc(l.slice(2)) + '</li>');
-    else { flush(); out.push('<p>' + esc(l) + '</p>'); }
+    else if (inSec) sents(l).forEach(x => ul.push('<li>' + esc(x) + '</li>'));
+    else { flush(); sents(l).forEach(x => out.push('<p class="lead">' + esc(x) + '</p>')); }
   });
   flush(); return out.join('');
 };
@@ -66,7 +68,9 @@ h1{font:400 clamp(1.7rem,6vw,2.3rem)/1.25 var(--head);margin:4px 0 12px}h2{font:
 .tag.kid{background:#FFE3EA}.tag.pub{background:#D3F0E2}.tag.nat{background:#E2F3C8}.tag.ben{background:#E9DEFF}.tag.exp{background:#FFE6D1}
 .tag.gu{background:#DCEBFF}.tag.free{background:#FFF0C2}
 .box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
-.box p{margin:0 0 8px;line-height:1.7}.box h3.tp{font:600 .95rem var(--body);margin:16px 0 4px;color:var(--ink)}.box h3.tp:first-child{margin-top:0}.box ul{margin:0 0 8px;padding-left:1.2em}.box li{margin:3px 0;line-height:1.65}
+.box{font-size:.95rem}.box p.lead{margin:0 0 6px;line-height:1.6}
+.box h3.tp{font:600 .95rem var(--body);margin:18px 0 6px;padding:2px 0 2px 10px;border-left:4px solid var(--leaf);color:var(--ink)}.box h3.tp:first-child{margin-top:0}
+.box ul{margin:0 0 4px;padding-left:1.1em}.box li{margin:0 0 6px;line-height:1.6}.box li::marker{color:var(--leaf)}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:top}
 th{width:7.5em;color:var(--muted);font-weight:500}
 .btn{border:2px solid var(--ink);background:#fff;color:var(--ink);font:500 .9rem var(--body);padding:8px 14px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
