@@ -66,6 +66,16 @@ const glanceHTML = p => {
     (r.t.length ? '<div class="gt">' + r.t.map(x => { const k = Array.isArray(x) ? x : [x, 'ok']; return '<span class="gc ' + k[1] + '">' + esc(k[0]) + '</span>'; }).join('') + '</div>' : '') +
     '</div></div>').join('') + '</div>';
 };
+// 사진: p.img(대표) + p.img.more(추가). 여러 장이면 나란히 보여 줘요
+const photoList = p => p.img ? [p.img].concat(p.img.more || []) : [];
+const photoBy = p => [...new Set(photoList(p).map(x => x.by))].join(' · ');
+const photoHTML = p => {
+  const L = photoList(p); if (!L.length) return '';
+  const w = L.length === 1 ? '220px' : 'calc(50% - 4px)';
+  return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;max-width:520px">' + L.map(x =>
+    '<figure style="margin:0;width:' + w + ';max-width:260px"><img src="../' + esc(x.src) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:' + (L.length === 1 ? '130px' : '140px') + ';object-fit:cover;border-radius:14px;display:block"></figure>').join('') +
+    '<div style="width:100%;font-size:.72rem;color:var(--muted)">사진: ' + esc(photoBy(p)) + '</div></div>';
+};
 const short = (s, n) => { s = String(s).replace(/■ [^\n]*\n/g, '').replace(/^· /gm, '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,.]+\S*$/, '') + '…'; };
 const catOrder = Object.keys(CATS).sort((a, b) => CATS[a].order - CATS[b].order);
 
@@ -152,9 +162,9 @@ PLACES.forEach(p => {
   const guLink = GU[p.gu] ? `<a href="../gu/${GU[p.gu]}.html">${esc(guLabel(p))}</a>` : esc(guLabel(p));
   const body = `<div class="crumb"><a href="../index.html">홈</a> › ${guLink} › ${esc(p.name)}</div>
 <h1>${p.em} ${esc(p.name)}</h1>
-${p.img ? `<figure style="margin:0 0 12px;width:220px"><img src="../${esc(p.img.src)}" alt="${esc(p.name)}" loading="lazy" style="width:220px;height:130px;object-fit:cover;border-radius:14px;display:block"><figcaption style="font-size:.72rem;color:var(--muted);margin-top:3px">사진: ${esc(p.img.by)}</figcaption></figure>` : ''}
+${photoHTML(p)}
 <div class="tags"><span class="tag ${c.cls}">${c.label}</span><span class="tag gu">${esc(guLabel(p))}</span>${p.cost === 0 ? '<span class="tag free">무료</span>' : ''}${p.env && ENV_LABEL[p.env] ? `<span class="tag">${ENV_LABEL[p.env]}</span>` : ''}</div>
-<p class="src">정보 출처: ${p.rv ? `공식 안내 정보 · ${RV_LABEL[p.rv]}` : '공식 안내 정보'}${p.img ? ` · 사진: ${esc(p.img.by)}` : ''}${p.chk ? ` · 확인: ${p.chk.slice(0,4)}년 ${+p.chk.slice(5,7)}월` : ''}${p.reviewBy ? ` · 후기 출처: ${esc(p.reviewBy.n)}(네이버 블로그${p.reviewBy.d ? ', ' + esc(p.reviewBy.d) : ''}) · ${p.reviewBy.linkOnly ? '작성자 허락을 받고 링크로만 연결했어요' : '작성자 허락을 받고 요약했어요'}` : ''}</p>
+<p class="src">정보 출처: ${p.rv ? `공식 안내 정보 · ${RV_LABEL[p.rv]}` : '공식 안내 정보'}${p.img ? ` · 사진: ${esc(photoBy(p))}` : ''}${p.chk ? ` · 확인: ${p.chk.slice(0,4)}년 ${+p.chk.slice(5,7)}월` : ''}${p.reviewBy ? ` · 후기 출처: ${esc(p.reviewBy.n)}(네이버 블로그${p.reviewBy.d ? ', ' + esc(p.reviewBy.d) : ''}) · ${p.reviewBy.linkOnly ? '작성자 허락을 받고 링크로만 연결했어요' : '작성자 허락을 받고 요약했어요'}` : ''}</p>
 ${glanceHTML(p)}<div class="box">${tipHTML(p.tip)}</div>
 <div class="actions">${p.nomap ? '' : `<a class="btn main" href="${mapUrl(p)}" target="_blank" rel="noopener">지도에서 찾기</a>`}${p.link ? `<a class="btn" href="${esc(p.link.u)}" target="_blank" rel="noopener">${esc(p.link.t)}</a>` : ''}${p.review ? `<a class="btn" href="${esc(p.review)}" target="_blank" rel="noopener">직접 쓴 후기 보기</a>` : ''}${p.reviewBy ? `<a class="btn" href="${esc(p.reviewBy.u)}" target="_blank" rel="noopener">${esc(p.reviewBy.n)} 후기 보기</a>` : ''}</div>
 <p><button class="btn" id="share" type="button" data-t="${esc(p.name)}">🔗 이 장소 공유하기</button></p>

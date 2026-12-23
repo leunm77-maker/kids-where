@@ -17,6 +17,7 @@ for(const p of PLACES){
   if(p.chk&&!/^20\d\d-(0[1-9]|1[0-2])$/.test(p.chk))out.push('chk 형식 '+p.id);
   if(p.rv&&!RV_LABEL[p.rv])out.push('rv 값 오류 '+p.id);
   if(p.img&&!PHOTO_BY.includes(p.img.by))out.push('사진 출처 표기 오류 '+p.id+': '+p.img.by);
+  if(p.img&&p.img.more)p.img.more.forEach(x=>{if(!PHOTO_BY.includes(x.by))out.push('사진 출처 표기 오류(추가) '+p.id+': '+x.by);});
   // 공식 안내 정보만인 장소에는 후기처럼 보이는 문구를 쓰지 않아요
   if(!p.rv&&/후기|다녀왔|다녀온|직접 가 ?봤|직접 방문/.test(p.tip))out.push('후기 문구(공식 정보 장소) '+p.id+' '+p.name);
   // 후기 표기가 있으면 소제목이 있어야 해요
