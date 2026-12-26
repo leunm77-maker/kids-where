@@ -22,7 +22,7 @@ const { REGIONS, CATS, ENV_LABEL, PLACES, RV_LABEL } =
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const AGE = { baby: '0~2세', toddler: '3~5세', kid: '초등 저학년', big: '초등 고학년' };
 const GU = { 강서구:'gangseo', 금정구:'geumjeong', 기장군:'gijang', 남구:'nam', 동구:'dong', 동래구:'dongnae',
-  부산진구:'busanjin', 김해시:'gimhae', 양산시:'yangsan', 창원시:'changwon', 경주시:'gyeongju', '울산 동구':'ulsan-donggu', '울산 울주군':'ulsan-ulju', '울산 중구':'ulsan-junggu', '울산 남구':'ulsan-namgu', '인천 영종구':'incheon-yeongjong', '인천 연수구':'incheon-yeonsu', '인천 강화군':'incheon-ganghwa', '인천 옹진군':'incheon-ongjin', '인천 제물포구':'incheon-jemulpo', '인천 미추홀구':'incheon-michuhol', '인천 남동구':'incheon-namdong', '인천 부평구':'incheon-bupyeong', '인천 계양구':'incheon-gyeyang', '인천 서해구':'incheon-seohae', '인천 검단구':'incheon-geomdan', 진주시:'jinju', 통영시:'tongyeong', 거제시:'geoje', 사천시:'sacheon', 밀양시:'miryang', 의령군:'uiryeong', 함안군:'haman', 고성군:'goseong', 남해군:'namhae', 산청군:'sancheong', 함양군:'hamyang', 북구:'buk', 사상구:'sasang', 사하구:'saha', 서구:'seo', 수영구:'suyeong',
+  부산진구:'busanjin', 김해시:'gimhae', 양산시:'yangsan', 창원시:'changwon', 경주시:'gyeongju', '울산 동구':'ulsan-donggu', '울산 울주군':'ulsan-ulju', '울산 중구':'ulsan-junggu', '울산 남구':'ulsan-namgu', '인천 영종구':'incheon-yeongjong', '인천 연수구':'incheon-yeonsu', '인천 강화군':'incheon-ganghwa', '인천 옹진군':'incheon-ongjin', '대구 북구':'daegu-bukgu', '대구 수성구':'daegu-suseong', '대구 동구':'daegu-donggu', '인천 제물포구':'incheon-jemulpo', '인천 미추홀구':'incheon-michuhol', '인천 남동구':'incheon-namdong', '인천 부평구':'incheon-bupyeong', '인천 계양구':'incheon-gyeyang', '인천 서해구':'incheon-seohae', '인천 검단구':'incheon-geomdan', 진주시:'jinju', 통영시:'tongyeong', 거제시:'geoje', 사천시:'sacheon', 밀양시:'miryang', 의령군:'uiryeong', 함안군:'haman', 고성군:'goseong', 남해군:'namhae', 산청군:'sancheong', 함양군:'hamyang', 북구:'buk', 사상구:'sasang', 사하구:'saha', 서구:'seo', 수영구:'suyeong',
   연제구:'yeonje', 영도구:'yeongdo', 중구:'jung', 해운대구:'haeundae', 전역:'benefit' };
 const regionName = id => { const r = REGIONS.find(r => r.id === id) || {}; return r.label || r.name || ''; };
 const ageText = p => (!p.age || p.age.length >= 4) ? '전 연령' : p.age.map(a => AGE[a]).join(' · ');
@@ -208,7 +208,7 @@ ${catOrder.map(cat => { const a = arr.filter(x => x.cat === cat); return a.lengt
 const guLinks = Object.keys(GU).filter(g => byGu[g]).map(g => `<a href="gu/${GU[g]}.html">${g === '전역' ? '어디서나' : g}</a>`).join(' · ');
 write('list.html', layout({ rel: '', path: 'list.html',
   title: `아이랑 갈만한 곳 전체 ${PLACES.length}곳 - ${SITE}`,
-  desc: `부산·경남·울산·경주·인천에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
+  desc: `부산·경남·울산·경주·인천·대구에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
   body: `<h1>아이랑 갈만한 곳 전체 ${PLACES.length}곳</h1><p>구·군별로 보기: ${guLinks}</p>
 ${catOrder.map(cat => { const a = PLACES.filter(x => x.cat === cat); return a.length ? `<h2>${CATS[cat].label} (${a.length})</h2>${listItems(a).replace(/@R@/g, '')}` : ''; }).join('')}` }));
 urls.push({ loc: 'list.html', pri: '0.9' });
