@@ -163,5 +163,55 @@ module.exports = [
    }
   ],
   "note": "운영시간과 요금은 바뀔 수 있어요. 최신 정보는 각 장소 페이지의 안내와 누리집을 확인하세요."
+ },
+ {
+  "slug": "gyeongju-kids-places",
+  "title": "경주 아이랑 갈 곳 정리",
+  "h1": "경주 아이랑 갈 곳 정리: 무료·공공시설부터 보문 나들이까지",
+  "desc": "국립경주박물관 어린이박물관, 경주안전체험관, 공동육아나눔터와 보문단지의 동궁원·자동차박물관 등을 비용과 이용 조건 중심으로 정리했어요.",
+  "date": "2026-12-28",
+  "byline": "공식 안내 기준으로 정리했어요",
+  "places": [
+   "k-gyeongju-museum-kids",
+   "k-gyeongju-safety",
+   "k-gyeongju-donggung",
+   "k-gyeongju-carmuseum",
+   "k-gyeongju-wooyang",
+   "k-gyeongju-birdpark",
+   "k-gyeongju-zoolung",
+   "k-gyeongju-haengbok-nanum",
+   "k-gyeongju-hwangseong-nanum",
+   "k-gyeongju-inuri-main",
+   "k-gyeongju-inuri-haengbok",
+   "k-gyeongju-lib-city",
+   "k-gyeongju-lib-songhwa"
+  ],
+  "reviews": [],
+  "sections": [
+   {
+    "h": "경주는 무료로 갈 곳부터 보면 편해요",
+    "html": "<p>경주는 보문관광단지의 유료 시설이 먼저 떠오르지만, 아이랑 가기 좋은 무료·공공 시설도 여럿 있어요. 이 글은 각 장소의 공식 안내와 네이버 지도 표시를 기준으로 정리했어요. 요금과 운영 시간은 바뀔 수 있으니 가기 전에 장소 페이지의 안내와 누리집을 한 번 더 확인하세요.</p>"
+   },
+   {
+    "h": "무료로 즐기는 곳",
+    "html": "<p><a href=\"../place/k-gyeongju-museum-kids.html\">국립경주박물관 어린이박물관</a>은 입장료가 무료예요. 신라의 역사와 문화를 놀이와 체험으로 만나는 공간이고, 상설 전시·체험과 특별 전시·체험으로 나뉘어 있어요. 공식 안내에 수유실이 있고 아기 침대와 소파가 있다고 나와요. 이용 시간은 10:00~18:00로 안내되는데 관람안내 화면에는 10:00~17:50으로 적혀 있어서, 17시 전에 도착하는 게 안전해요.</p>\n<p><a href=\"../place/k-gyeongju-safety.html\">경북교육청 경주안전체험관</a>은 지진, 화재 대피, 지하철 같은 재난 상황을 몸으로 익히는 무료 체험관이에요. 가족 체험은 누리집에서 날짜와 프로그램을 미리 예약해야 하고, 이용 연령과 일정은 해마다 바뀌어서 가기 전에 확인이 필요해요.</p>\n<p>도시 도서관인 <a href=\"../place/k-gyeongju-lib-city.html\">경주시립도서관</a>과 <a href=\"../place/k-gyeongju-lib-songhwa.html\">경주시립송화도서관</a>은 경주시민과 경주 소재 직장·학교에 다니는 사람이 회원으로 가입할 수 있어요. 영유아와 초등학생 대출증은 주민등록등본으로 만들어요.</p>"
+   },
+   {
+    "h": "경주 시민이라면: 나눔터와 장난감도서관",
+    "html": "<p><a href=\"../place/k-gyeongju-haengbok-nanum.html\">행복드림공동육아나눔터</a>는 만 0~12세 자녀를 둔 경주시민이 이용할 수 있고, 월~금 10:00~17:30에 열어요(12:00~13:30 휴게). 같은 건물 2층에 <a href=\"../place/k-gyeongju-inuri-haengbok.html\">아이누리 장난감도서관 행복드림점</a>이 있어요. <a href=\"../place/k-gyeongju-hwangseong-nanum.html\">황성동공동육아나눔터</a>는 황성동행정복지센터 3층에 있고 월~금 09:00~18:00에 열어요. 두 곳 모두 이용 방법은 전화로 먼저 확인하세요.</p>\n<p>아이누리 장난감도서관(<a href=\"../place/k-gyeongju-inuri-main.html\">본점</a>, 행복드림점)은 경주시에 주민등록을 둔 0~7세 아이의 보호자가 일반회원이 될 수 있어요. 대여 기간은 21일이고 연장은 안 돼요. 대여와 반납은 빌린 같은 지점에서만 해요.</p>"
+   },
+   {
+    "h": "보문 나들이: 유료 시설 비교",
+    "html": "<div class=\"box\" style=\"overflow-x:auto\"><table style=\"min-width:520px\"><tr><th>장소</th><th>요금(안내 기준)</th><th>알아둘 점</th></tr>\n<tr><th><a href=\"../place/k-gyeongju-carmuseum.html\">경주세계자동차박물관</a></th><td>어린이(36개월~초등) 6,600원 · 36개월 미만 무료</td><td>키즈존이 있어요</td></tr>\n<tr><th><a href=\"../place/k-gyeongju-wooyang.html\">우양미술관</a></th><td>어린이 12,000원 · 36개월 미만 무료</td><td>화~일 10~18시, 월요일 휴관</td></tr>\n<tr><th><a href=\"../place/k-gyeongju-birdpark.html\">경주 버드파크</a></th><td>대인 20,000원 · 소인 15,000원</td><td>매일 10~19시, 예매 때 '경주 버드파크' 선택</td></tr>\n<tr><th><a href=\"../place/k-gyeongju-donggung.html\">경주 동궁원</a></th><td>입장료는 확인하지 못했어요</td><td>화~일 운영, 유모차 무료 대여, 기저귀 교환대 표시</td></tr></table></div><p>동궁원은 정문 매표소에서 휠체어와 유모차(여유분)를 무료로 빌려 줘요. 신분증이 필요해요. 주차는 무료로 219대까지 가능해요.</p>"
+   },
+   {
+    "h": "비 오는 날 실내로",
+    "html": "<p><a href=\"../place/k-gyeongju-zoolung.html\">주렁주렁 동물원 경주점</a>은 미탑시티 3층의 실내 동물원이에요. 평일 11:00~17:00(입장 마감 16:00), 주말·공휴일 11:00~18:00(입장 마감 17:00)이고, 미탑시티 주차장은 무료예요. 휴무일은 달마다 달라서 공식 안내에서 확인해 주세요.</p>"
+   },
+   {
+    "h": "가기 전에",
+    "html": "<ul><li>월요일에 쉬는 곳이 많아요(동궁원, 우양미술관, 장난감도서관 등).</li><li>수유실과 기저귀 교환대는 장소마다 확인된 곳만 표시했어요. 표시가 없으면 확인하지 못한 곳이에요.</li><li>무료 시설도 예약이나 회원 가입이 필요한 곳이 있어요.</li></ul>"
+   }
+  ]
  }
 ];
