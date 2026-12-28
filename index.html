@@ -2160,9 +2160,28 @@ const byOrder=(a,b)=>{
 };
 
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
+// 검색어는 띄어쓰기로 나눠서 낱말마다 찾아요. '경주 도서관'처럼 이름을 정확히 몰라도 관련 장소가 나와요.
+const REGION_ALIAS={busan:'부산',gyeongnam:'경남경상남도',gyeongbuk:'경북경상북도',ulsan:'울산',incheon:'인천',daegu:'대구',seoul:'서울',gyeonggi:'경기'};
+const qTokens=q=>String(q||'').toLowerCase().split(/[\s,]+/).map(norm).filter(Boolean).flatMap(t=>/^(경주|부산|대구|울산|인천|경남|경북)./.test(t)?[t.slice(0,2),t.slice(2)]:[t]);
+const CITY_TOK=new Set(['부산','대구','인천','울산','경남','경북','서울','경기']);
+// '대구'가 '해운대구'에 걸리지 않게, 지역 이름은 지역·구 칸에서만 찾아요.
+function hit(p,t,withTip){
+  if(CITY_TOK.has(t)) return norm(regionName(p.region)+' '+(REGION_ALIAS[p.region]||'')).includes(t) || norm(p.gu).startsWith(t) || norm(p.q||'').startsWith(t);
+  const h=hay(p);
+  return h.includes(t) || (withTip&&norm(p.tip).includes(t));
+}
+const hayCache=new Map();
+function hay(p){
+  let h=hayCache.get(p.id);
+  if(h===undefined){
+    h=norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label+' '+regionName(p.region)+' '+(REGION_ALIAS[p.region]||'')+' '+(p.nurse?'수유실':'')+' '+(p.diaper?'기저귀':'')+' '+(p.cost===0?'무료':''));
+    hayCache.set(p.id,h);
+  }
+  return h;
+}
 function match(p){
   if(!sel.q&&sel.region!=='all'&&p.region!==sel.region) return false;
-  if(sel.q){const n=norm(sel.q);if(!norm(p.name+' '+p.gu+' '+(p.q||'')+' '+CATS[p.cat].label).includes(n) && !(sel.qTip&&norm(p.tip).includes(n))) return false;}
+  if(sel.q){const ts=qTokens(sel.q);if(!ts.every(t=>hit(p,t)) && !(sel.qTip&&ts.every(t=>hit(p,t,true)))) return false;}
   if(!sel.q && sel.gu.length && !sel.gu.includes(p.gu) && p.gu!=='전역') return false;
   if(sel.cat && p.cat!==sel.cat) return false;
   if(sel.age.length && !sel.age.every(a=>AGE_MAP[a].some(k=>p.age.includes(k)))) return false;
