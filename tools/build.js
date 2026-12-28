@@ -301,7 +301,7 @@ ${g.slug === 'forest-kids' ? forestTable(arr) : `<h2>추천 장소 ${arr.length}
 });
 ARTICLES.forEach(a => {
   const body = `<div class="crumb"><a href="../index.html">홈</a> › <a href="index.html">추천 가이드</a> › ${esc(a.title)}</div>
-<h1>${esc(a.h1)}</h1><p class="note" style="margin-top:0">직접 다녀온 경험을 바탕으로 정리했어요 · ${a.date.replace(/-/g, '.')}</p>
+<h1>${esc(a.h1)}</h1><p class="note" style="margin-top:0">${esc(a.byline || '직접 다녀온 경험을 바탕으로 정리했어요')} · ${a.date.replace(/-/g, '.')}</p>
 ${a.sections.map(s => `<h2>${esc(s.h)}</h2>${s.html}`).join('')}
 ${a.reviews && a.reviews.length ? `<h2>블로그 후기</h2><ul>${a.reviews.map(r => `<li><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join('')}</ul>` : ''}
 <p class="note">${esc(a.note)} 더 많은 장소는 <a href="../list.html">전체 목록</a>에서 볼 수 있어요.</p>`;
