@@ -128,6 +128,7 @@ function layout({ rel, path: p, title, desc, body, ld, canonical, noindex }) {
 <link rel="canonical" href="${url}">${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta name="theme-color" content="#FFC93C">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${SITE}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/img/og-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/img/og-share.png">
+<link rel="apple-touch-icon" href="${BASE}/img/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="48x48" href="${BASE}/img/favicon-48.png"><link rel="manifest" href="${BASE}/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="아이랑 어디가지?"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${rel}style.css">${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
@@ -357,6 +358,7 @@ write('404.html', layout({ rel: '/', path: '404.html', title: `페이지를 찾�
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${BASE}/${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.pri}</priority></url>`).join('\n') + '\n</urlset>\n');
 if (process.env.CNAME) write('CNAME', process.env.CNAME + '\n');
+write('manifest.webmanifest', JSON.stringify({name:'아이랑 어디가지?',short_name:'아이랑어디가지',description:'아이랑 갈 곳 찾기 — 무료·공공 시설 위주',lang:'ko',start_url:'/',scope:'/',display:'standalone',background_color:'#F4FAF7',theme_color:'#FFC93C',icons:[{src:'/img/icon-192.png',sizes:'192x192',type:'image/png'},{src:'/img/icon-512.png',sizes:'512x512',type:'image/png'},{src:'/img/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]}, null, 2) + '\n');
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write('index.html', html.replace(/__BASE__/g, BASE));
 console.log(`OK: 장소 ${PLACES.length}곳, 페이지 ${urls.length}개, BASE=${BASE}`);
