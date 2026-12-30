@@ -29,6 +29,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+.a2hs{display:none;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;background:#FFF6D6;border:1px solid #F3DE9A;border-radius:12px;font-size:14px;color:var(--ink)}.a2hs a{color:var(--chip-on-ink);font-weight:700;text-decoration:none;flex:1}.a2hs button{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
 header{padding:28px 0 8px}
 h1{font:400 clamp(2.2rem,9vw,3.4rem)/1.1 var(--head);margin:0 0 8px;letter-spacing:-.01em}
 h1 span{display:inline-block;transform:rotate(-4deg);background:var(--sun);padding:0 .25em;border-radius:.3em}
@@ -107,6 +108,8 @@ footer a{color:var(--muted)}
     <h1>아이랑 <span>어디가지?</span></h1>
     <p>공공형 키즈카페, 무료 시설, 공공 혜택까지. 조건만 고르면 갈 곳을 골라줘요. 부산에서 시작해서 전국으로 넓혀가는 중이에요.</p>
   </header>
+  <div class="a2hs" id="a2hs"><a href="app.html">📱 홈 화면에 추가하면 앱처럼 쓸 수 있어요</a><button type="button" id="a2hsx" aria-label="닫기">×</button></div>
+<script>(function(){try{var b=document.getElementById("a2hs");if(!b)return;var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;var d=false;try{d=localStorage.getItem("a2hsX")==="1"}catch(e){}if(sa||d||!/iPhone|iPad|Android/i.test(navigator.userAgent))return;b.style.display="flex";document.getElementById("a2hsx").onclick=function(){b.style.display="none";try{localStorage.setItem("a2hsX","1")}catch(e){}}}catch(e){}})();</script>
 
   <main>
     <div class="srch"><input id="q" type="search" placeholder="장소 이름이나 키워드로 찾기 (예: 도서관, 수영, 해운대)" aria-label="장소 검색" autocomplete="off" enterkeyhint="search"></div>
