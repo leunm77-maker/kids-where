@@ -143,7 +143,7 @@ footer a{color:var(--muted)}
         <button class="chip" data-v="all">전체</button>
         <button class="chip" data-v="public">공공시설</button>
         <button class="chip" data-v="cafe">키즈카페</button>
-        <button class="chip" data-v="exp">체험·동물</button>
+        <button class="chip" data-v="exp">체험·전시·동물</button>
         <button class="chip" data-v="nature">자연·공원</button>
         <button class="chip" data-v="benefit">혜택·서비스</button>
       </div></fieldset>
@@ -198,7 +198,7 @@ const CATS={
   public:{label:'공공시설',    cls:'pub', order:1},
   nature:{label:'자연·공원',   cls:'nat', order:2},
   benefit:{label:'혜택·서비스',cls:'ben', order:3},
-  exp:{label:'체험·동물',      cls:'exp', order:4}
+  exp:{label:'체험·전시·동물',      cls:'exp', order:4}
 };
 const ENV_LABEL={in:'실내', out:'야외', both:'실내·야외'};
 
@@ -756,7 +756,7 @@ AI 체험존(영어·음악·코딩 로봇), 오감체험 놀이터(VR 스포츠
    tip:'아이돌보미가 집으로 와서 아이를 돌봐주는 정부 서비스예요. 이용 대상과 본인부담금은 가구 조건에 따라 달라서 누리집에서 확인하세요.',
    link:{t:'아이돌봄서비스 누리집',u:'https://www.idolbom.go.kr'}},
 
-  // ─ 체험·동물 ─
+  // ─ 체험·전시·동물 ─
   {id:'b-science', region:'busan', gu:'기장군', cat:'exp', em:'🔬', name:'국립부산과학관', q:'기장군 동부산관광6로 59', age:ALL, env:'both', cost:1,
    tip:'기장군 동부산관광6로 59에 있어요. 화~일요일 09:30~17:30에 운영해요. 6세 이하는 상설전시 입장이 무료로 안내돼요. 영유아용 새싹누리관은 1,000원이고, 36개월 미만은 유모차를 무료로 빌릴 수 있어요. 주차장이 있어요. 월요일은 쉬어요. 체험 전시는 연령 제한과 회차 예약을 확인하세요. 전화 051-750-2300.'},
   {id:'b-aqua', region:'busan', gu:'해운대구', cat:'exp', em:'🐠', name:'씨라이프 부산아쿠아리움', age:ALL, env:'in', cost:1,

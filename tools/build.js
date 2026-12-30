@@ -197,7 +197,7 @@ Object.keys(byGu).forEach(gu => {
   const label = gu === '전역' ? '부산 어디서나 쓰는 혜택·서비스' : (lb => gu.startsWith(lb) ? gu : `${lb} ${gu}`)((REGIONS.find(r => r.id === byGu[gu][0].region) || {}).label || '부산');
   const body = `<div class="crumb"><a href="../index.html">홈</a> › ${esc(label)}</div>
 <h1>${esc(label)} 아이랑 갈 곳 ${arr.length}곳</h1>
-<p>${gu === '전역' ? '육아종합지원센터 대여, 무료 물놀이장 안내, 아이돌봄서비스처럼 지역 어디서나 이용할 수 있는 혜택이에요.' : `${esc(gu)}에서 아이와 함께 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원을 모았어요.`}</p>
+<p>${gu === '전역' ? '육아종합지원센터 대여, 무료 물놀이장 안내, 아이돌봄서비스처럼 지역 어디서나 이용할 수 있는 혜택이에요.' : `${esc(gu)}에서 아이와 함께 갈 수 있는 키즈카페, 공공시설, 체험·전시·동물, 자연·공원을 모았어요.`}</p>
 ${catOrder.map(cat => { const a = arr.filter(x => x.cat === cat); return a.length ? `<h2>${CATS[cat].label}</h2>${listItems(a).replace(/@R@/g, '../')}` : ''; }).join('')}`;
   write(`gu/${GU[gu]}.html`, layout({ rel: '../', path: `gu/${GU[gu]}.html`,
     title: `${label} 아이랑 갈만한 곳 ${arr.length}곳 - ${SITE}`,
@@ -209,7 +209,7 @@ ${catOrder.map(cat => { const a = arr.filter(x => x.cat === cat); return a.lengt
 const guLinks = Object.keys(GU).filter(g => byGu[g]).map(g => `<a href="gu/${GU[g]}.html">${g === '전역' ? '어디서나' : g}</a>`).join(' · ');
 write('list.html', layout({ rel: '', path: 'list.html',
   title: `아이랑 갈만한 곳 전체 ${PLACES.length}곳 - ${SITE}`,
-  desc: `부산·경남·울산·경주·인천·대구에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
+  desc: `부산·경남·울산·경주·인천·대구에서 아이와 갈 수 있는 키즈카페, 공공시설, 체험·전시·동물, 자연·공원 ${PLACES.length}곳을 한눈에 보는 목록이에요.`,
   body: `<h1>아이랑 갈만한 곳 전체 ${PLACES.length}곳</h1><p>구·군별로 보기: ${guLinks}</p>
 ${catOrder.map(cat => { const a = PLACES.filter(x => x.cat === cat); return a.length ? `<h2>${CATS[cat].label} (${a.length})</h2>${listItems(a).replace(/@R@/g, '')}` : ''; }).join('')}` }));
 urls.push({ loc: 'list.html', pri: '0.9' });
@@ -251,7 +251,7 @@ const GUIDES = [
     filter: p => p.cat !== 'benefit' && p.age && p.age.includes('baby'), care: true },
   { slug: 'preschool', title: '3~5세 유아와 갈 곳', h1: '부산에서 3~5세 유아와 갈 곳',
     desc: '3~5세 유아가 몸을 쓰며 놀 수 있는 부산의 키즈카페, 체험 공간, 공원을 모았어요.',
-    intro: ['3~5세는 몸을 크게 쓰고 역할놀이나 체험을 좋아하는 시기예요. 유아가 이용할 수 있는 공공형 키즈카페, 체험·동물 공간, 숲체험원, 공원을 모았어요.',
+    intro: ['3~5세는 몸을 크게 쓰고 역할놀이나 체험을 좋아하는 시기예요. 유아가 이용할 수 있는 공공형 키즈카페, 체험·전시·동물 공간, 숲체험원, 공원을 모았어요.',
       '체험 시설은 연령과 키 제한이 있는 곳이 있어요. 아이의 나이와 키를 확인한 뒤 가세요.'],
     tips: ['체험은 회차 예약이 필요한 곳이 많아요.', '활동량이 많아서 물과 간식, 여벌 옷을 챙기면 좋아요.', '동물 체험은 위생을 위해 손 씻을 곳이 있는지 확인하세요.'],
     filter: p => p.cat !== 'benefit' && p.age && p.age.includes('toddler') },
