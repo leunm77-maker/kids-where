@@ -135,7 +135,7 @@ function layout({ rel, path: p, title, desc, body, ld, canonical, noindex }) {
 </head><body><div class="wrap">
 <div class="top"><a href="${rel}index.html">🎒 아이랑 <span>어디가지?</span></a></div>
 ${body}
-<footer><a href="${rel}index.html">처음으로</a><a href="${rel}list.html">전체 장소</a><a href="${rel}guide/index.html">추천 가이드</a><a href="${rel}about.html">소개</a><a href="${rel}privacy.html">개인정보처리방침</a><a href="${rel}contact.html">문의·정정 요청</a>
+<footer><a href="${rel}index.html">처음으로</a><a href="${rel}list.html">전체 장소</a><a href="${rel}guide/index.html">추천 가이드</a><a href="${rel}about.html">소개</a><a href="${rel}app.html">홈 화면에 추가</a><a href="${rel}privacy.html">개인정보처리방침</a><a href="${rel}contact.html">문의·정정 요청</a>
 <p style="margin-top:12px">운영시간, 요금, 휴관일, 예약 여부는 자주 바뀌어요. 가기 전에 지도 앱이나 공식 누리집에서 꼭 확인하세요.</p></footer>
 </div></body></html>`;
 }
@@ -330,6 +330,16 @@ write('about.html', layout({ rel: '', path: 'about.html', title: `소개 - ${SIT
 <p>장소 정보는 <b>공식 안내 정보</b>(공식 홈페이지·기관 자료)를 기본으로 해요. 직접 다녀온 곳은 <b>직접 다녀온 후기</b>, 지인이나 다른 이용자가 전해 준 경험은 <b>이용자 방문 후기</b>로 구분해서 적어요. 직접 가 보지 않은 곳은 후기처럼 쓰지 않아요. 사진은 후기와 별개로, 장소 페이지에 출처(직접 촬영·지인 제공 등)를 표시해요.</p>
 <h2>꼭 알아두세요</h2>
 <p>운영시간, 요금, 휴관일, 예약 여부는 자주 바뀌어요. 가기 전에 시설의 공식 안내나 지도 앱에서 한 번 더 확인해 주세요. 틀린 내용은 <a href="contact.html">문의·정정 요청</a>으로 알려 주시면 확인해서 고칠게요.</p>` }));
+write('app.html', layout({ rel: '', path: 'app.html', title: `홈 화면에 추가하는 방법 - ${SITE}`,
+  desc: '아이랑 어디가지?를 폰 홈 화면에 앱처럼 추가하는 방법이에요. 아이폰(사파리)과 안드로이드(크롬) 순서대로 안내해요.',
+  body: `<h1>홈 화면에 추가하는 방법</h1>
+<p>앱을 따로 설치하지 않아도, 폰 홈 화면에 바로가기를 만들어 앱처럼 열 수 있어요. 주소창 없이 열려서 아이와 나가기 전에 빠르게 찾아보기 좋아요.</p>
+<h2>아이폰 (사파리)</h2>
+<p>1. 사파리에서 ${SITE} 사이트를 열어요. 크롬이나 네이버 앱에서는 이 메뉴가 보이지 않아요.<br>2. 화면 아래쪽 공유 버튼(네모에 화살표)을 눌러요.<br>3. 메뉴에서 “홈 화면에 추가”를 눌러요.<br>4. 오른쪽 위 “추가”를 눌러요.</p>
+<h2>안드로이드 (크롬)</h2>
+<p>1. 크롬에서 ${SITE} 사이트를 열어요.<br>2. 오른쪽 위 점 세 개(⋮) 메뉴를 눌러요.<br>3. “앱 설치” 또는 “홈 화면에 추가”를 눌러요.<br>4. “설치” 또는 “추가”를 눌러요.</p>
+<p class="note">기종이나 브라우저 버전에 따라 메뉴 이름이 조금 다를 수 있어요. 추가하면 노란 책가방 아이콘이 홈 화면에 생겨요.</p>
+<div class="actions"><a class="btn main" href="${BASE}/">처음으로 가기</a></div>` }));
 write('contact.html', layout({ rel: '', path: 'contact.html', title: `문의·정정 요청 - ${SITE}`,
   desc: '잘못된 정보 정정, 새 장소 제보, 서비스 문의를 받는 곳이에요.',
   body: `<h1>문의·정정 요청</h1>
@@ -348,11 +358,11 @@ write('privacy.html', layout({ rel: '', path: 'privacy.html', title: `개인정�
 <h2>4. 광고와 쿠키</h2><p>이 사이트는 구글 애드센스 같은 제3자 광고를 게재할 수 있어요. 광고가 게재되면 구글을 포함한 제3자 광고 사업자가 이용자의 이전 방문 기록을 바탕으로 광고를 보여주기 위해 쿠키를 사용할 수 있어요. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 맞춤 광고를 끌 수 있어요.</p>
 <h2>5. 외부 링크</h2><p>지도(네이버 지도)나 시설 누리집으로 연결되는 링크가 있어요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
 <h2>6. 문의</h2><p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>${CONTACT_EMAIL ? ' 또는 메일(' + CONTACT_EMAIL + ')' : ''}로 보내 주세요.</p>` }));
-['about.html', 'privacy.html', 'contact.html'].forEach(f => urls.push({ loc: f, pri: '0.4' }));
+['about.html', 'app.html', 'privacy.html', 'contact.html'].forEach(f => urls.push({ loc: f, pri: '0.4' }));
 
 write('404.html', layout({ rel: '/', path: '404.html', title: `페이지를 찾을 수 없어요 - ${SITE}`, desc: '찾으시는 페이지가 없어요.',
   body: `<h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없어진 페이지예요.</p><div class="actions"><a class="btn main" href="${BASE}/">처음으로 가기</a></div>` })
-  .replace(/href="\/(style\.css|index\.html|list\.html|about\.html|privacy\.html|contact\.html)"/g, `href="${BASE}/$1"`));
+  .replace(/href="\/(style\.css|index\.html|list\.html|about\.html|app\.html|privacy\.html|contact\.html)"/g, `href="${BASE}/$1"`));
 
 // ── sitemap / robots / 메인 ──
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
