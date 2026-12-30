@@ -2160,7 +2160,7 @@ PLACES.forEach(p=>{if(REVIEW_TYPE[p.id])p.rv=REVIEW_TYPE[p.id];});
 
 // ── 상태 ────────────────────────────────────────────────────────
 // cond: 완전 무료(free) · 실내(in) · 야외(out), 여러 개 선택
-const sel={region:'busan',gu:[],cat:null,age:[],cond:[],q:''};
+const sel={region:'all',gu:[],cat:null,age:[],cond:[],q:''};
 let favs=[];
 try{favs=JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){favs=[]}
 const saveFavs=()=>{try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}};
